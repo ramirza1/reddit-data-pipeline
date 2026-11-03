@@ -1,0 +1,24 @@
+# Data never goes to GitHub
+*.zst
+*.zst_blocks
+*.parquet
+*.ndjson
+*.jsonl
+*.torrent
+*.partial
+*.done
+data/
+
+# Machine-specific paths
+config/paths.yaml
+config/torrent_sizes.csv
+
+# Python / editors / OS
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*

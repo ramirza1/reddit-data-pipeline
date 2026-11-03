@@ -1,0 +1,18 @@
+# Copy this file to config/paths.yaml and edit it for each computer.
+# paths.yaml is in .gitignore, so drive letters never end up on GitHub.
+# Use forward slashes, even on Windows.
+
+# External drive: raw data, exactly as downloaded, plus large derived files.
+# Treat everything under raw_root as read-only once downloaded.
+raw_root: "E:/RedditArchive"
+
+# Large derived files (Parquet conversions of whole subreddits). Kept on the
+# drive because they can be tens of GB for big subreddits.
+derived_root: "E:/RedditArchive/derived"
+
+# Where your OneDrive project folders live (each project is its own Git repo).
+projects_root: "C:/Users/rmirza/Documents/OneDrive/Documents/Work, Research, Articles and Blog Posts/PhD/Year 2"
+
+# Optional: a contact string sent with Arctic Shift API requests so the
+# maintainer can reach you if your downloads cause problems. Leave blank to omit.
+api_contact: ""

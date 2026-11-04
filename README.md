@@ -69,7 +69,7 @@ Install a torrent client too: [qBittorrent](https://www.qbittorrent.org) is free
 2. **Download only the files you want.** Click the torrent, open the **Content** tab, press **Select None**, type the
    subreddit name in the filter box, tick its `_comments.zst` and `_submissions.zst`, then **Start**.
    **Never start it with everything selected:** that is 3.97 TB. r/changemyview is 4.06 GiB.
-3. **Pull 2026 so far through the API** (no torrent needed; an hour or two):
+3. **Pull 2026 so far through the API** (no torrent needed; about an hour per month for r/CMV):
    ```powershell
    python scripts\02_download_arcticshift_api.py changemyview --start 2026-01 --end 2026-09
    ```

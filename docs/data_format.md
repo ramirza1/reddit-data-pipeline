@@ -32,9 +32,12 @@ several hundred GB.
   comment counts are taken from the second fetch, and an `_meta` object records what
   changed in between.
 
-The switch of collector in spring 2023 sits close to the ChatGPT cut-off (November
-2022) that the CMV persuasion study relies on. `04_check_data.py` reports rows per month
-by source; look for jumps in volume or in the share of removed text around 2023.
+The switch of collector shows up as a sharp break in **June 2023**: in r/changemyview the
+share of comments with a `[deleted]` author falls from about 10% to about 1% in one month,
+because Pushshift captured comments later (after more were deleted) and Arctic Shift captures
+them at posting. Expect the same in every subreddit. The ChatGPT cut-off (November 2022) is
+before the break, but anything that depends on surviving authors or text will jump in June
+2023. See `docs/data_checks/changemyview.md`.
 
 ## Key fields
 

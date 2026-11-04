@@ -1,49 +1,49 @@
-priority,subreddit,community_type,projects,analysis_start,analysis_end,name_check
-1,changemyview,Deliberative forum,CMV-P; CMV-M; BA,2013-01-01,2026-11-30,OK
-1,DeltaLog,Deltabot log,CMV-P,2013-01-01,2026-11-30,Verify
-2,politics,General political,AI; BA,2021-11-01,2026-11-30,OK
-2,PoliticalDiscussion,General political,AI,2021-11-01,2026-11-30,OK
-2,NeutralPolitics,General political,AI,2021-11-01,2026-11-30,OK
-2,Conservative,Partisan (right),AI; BA,2021-11-01,2026-11-30,OK
-2,Republican,Partisan (right),AI,2021-11-01,2026-11-30,OK
-2,democrats,Partisan (left),AI,2021-11-01,2026-11-30,OK
-2,Liberal,Partisan (left),AI,2021-11-01,2026-11-30,OK
-2,progressive,Partisan (left),AI,2021-11-01,2026-11-30,OK
-2,LateStageCapitalism,Ideological (left),AI; BA,2021-11-01,2026-11-30,OK
-2,socialism,Ideological (left),AI,2021-11-01,2026-11-30,OK
-2,antiwork,Ideological / labor,AI,2021-11-01,2026-11-30,OK
-2,Libertarian,Ideological (right),AI,2021-11-01,2026-11-30,OK
-2,technology,Tech topical,AI,2021-11-01,2026-11-30,OK
-2,Futurology,Tech topical,AI,2021-11-01,2026-11-30,OK
-2,ChatGPT,AI topical,AI,2021-11-01,2026-11-30,OK
-2,artificial,AI topical,AI,2021-11-01,2026-11-30,OK
-2,singularity,AI topical,AI,2021-11-01,2026-11-30,OK
-2,OpenAI,AI topical,AI,2021-11-01,2026-11-30,OK
-2,ClaudeAI,AI topical,AI,2021-11-01,2026-11-30,Verify
-2,cscareerquestions,Careers,AI,2021-11-01,2026-11-30,OK
-2,jobs,Careers,AI,2021-11-01,2026-11-30,OK
-2,GradSchool,Academia,AI,2021-11-01,2026-11-30,OK
-2,DigitalArt,Creative work,AI,2021-11-01,2026-11-30,OK
-2,writing,Creative work,AI,2021-11-01,2026-11-30,OK
-3,Virginia,Local (state),AI,2021-11-01,2026-11-30,OK
-3,nova,Local (region),AI,2021-11-01,2026-11-30,Verify
-3,Ohio,Local (state),AI,2021-11-01,2026-11-30,OK
-3,Columbus,Local (city),AI,2021-11-01,2026-11-30,OK
-3,wisconsin,Local (state),AI,2021-11-01,2026-11-30,OK
-3,texas,Local (state),AI,2021-11-01,2026-11-30,OK
-3,arizona,Local (state),AI,2021-11-01,2026-11-30,OK
-3,phoenix,Local (city),AI,2021-11-01,2026-11-30,OK
-3,Georgia,Local (state),AI,2021-11-01,2026-11-30,Verify
-3,Atlanta,Local (city),AI,2021-11-01,2026-11-30,OK
-3,Pennsylvania,Local (state),AI,2021-11-01,2026-11-30,OK
-3,philadelphia,Local (city),AI; BA,2020-01-01,2026-11-30,OK
-3,aiwars,AI debate,AI; BA,2021-11-01,2026-11-30,OK
-3,antiai,AI debate,AI; BA,2021-11-01,2026-11-30,Verify
-3,ArtistLounge,Creative work,AI,2021-11-01,2026-11-30,OK
-3,moderatepolitics,General political,AI,2021-11-01,2026-11-30,OK
-3,fuckcars,Lifestyle-political,BA,2020-01-01,2026-11-30,OK
-3,DisasterUpdate,News (events),BA,2020-01-01,2026-11-30,Verify
-4,AskReddit,General (comparator),CMV-P,2013-01-01,2026-11-30,OK
-4,news,General news,BA,2020-01-01,2026-11-30,OK
-4,unpopularopinion,Opinion forum (comparator),CMV-P,2013-01-01,2026-11-30,OK
-4,TrueUnpopularOpinion,Opinion forum (comparator),CMV-P,2013-01-01,2026-11-30,OK
+priority,subreddit,community_type,projects,analysis_start,analysis_end,in_torrent,torrent_gb_2005_2025
+1,changemyview,Deliberative forum,CMV-P; CMV-M; BA,2013-01-01,2026-11-30,yes,4.32
+1,DeltaLog,Deltabot log,CMV-P,2013-01-01,2026-11-30,yes,0.02
+2,politics,General political,AI; BA,2021-11-01,2026-11-30,yes,29.16
+2,PoliticalDiscussion,General political,AI,2021-11-01,2026-11-30,yes,1.4
+2,NeutralPolitics,General political,AI,2021-11-01,2026-11-30,yes,0.12
+2,Conservative,Partisan (right),AI; BA,2021-11-01,2026-11-30,yes,2.86
+2,Republican,Partisan (right),AI,2021-11-01,2026-11-30,yes,0.28
+2,democrats,Partisan (left),AI,2021-11-01,2026-11-30,yes,0.43
+2,Liberal,Partisan (left),AI,2021-11-01,2026-11-30,yes,0.1
+2,progressive,Partisan (left),AI,2021-11-01,2026-11-30,yes,0.08
+2,LateStageCapitalism,Ideological (left),AI; BA,2021-11-01,2026-11-30,yes,0.97
+2,socialism,Ideological (left),AI,2021-11-01,2026-11-30,yes,0.53
+2,antiwork,Ideological / labor,AI,2021-11-01,2026-11-30,yes,3.96
+2,Libertarian,Ideological (right),AI,2021-11-01,2026-11-30,yes,2.17
+2,technology,Tech topical,AI,2021-11-01,2026-11-30,yes,5.22
+2,Futurology,Tech topical,AI,2021-11-01,2026-11-30,yes,2.0
+2,ChatGPT,AI topical,AI,2021-11-01,2026-11-30,yes,1.3
+2,artificial,AI topical,AI,2021-11-01,2026-11-30,yes,0.13
+2,singularity,AI topical,AI,2021-11-01,2026-11-30,yes,0.64
+2,OpenAI,AI topical,AI,2021-11-01,2026-11-30,yes,0.25
+2,ClaudeAI,AI topical,AI,2021-11-01,2026-11-30,yes,0.13
+2,cscareerquestions,Careers,AI,2021-11-01,2026-11-30,yes,1.33
+2,jobs,Careers,AI,2021-11-01,2026-11-30,yes,1.29
+2,GradSchool,Academia,AI,2021-11-01,2026-11-30,yes,0.26
+2,DigitalArt,Creative work,AI,2021-11-01,2026-11-30,yes,0.27
+2,writing,Creative work,AI,2021-11-01,2026-11-30,yes,1.37
+3,Virginia,Local (state),AI,2021-11-01,2026-11-30,yes,0.25
+3,nova,Local (region),AI,2021-11-01,2026-11-30,yes,0.58
+3,Ohio,Local (state),AI,2021-11-01,2026-11-30,yes,0.53
+3,Columbus,Local (city),AI,2021-11-01,2026-11-30,yes,0.62
+3,wisconsin,Local (state),AI,2021-11-01,2026-11-30,yes,0.39
+3,texas,Local (state),AI,2021-11-01,2026-11-30,yes,0.82
+3,arizona,Local (state),AI,2021-11-01,2026-11-30,yes,0.14
+3,phoenix,Local (city),AI,2021-11-01,2026-11-30,yes,0.42
+3,Georgia,Local (state),AI,2021-11-01,2026-11-30,yes,0.21
+3,Atlanta,Local (city),AI,2021-11-01,2026-11-30,yes,0.47
+3,Pennsylvania,Local (state),AI,2021-11-01,2026-11-30,yes,0.33
+3,philadelphia,Local (city),AI; BA,2020-01-01,2026-11-30,yes,0.69
+3,aiwars,AI debate,AI; BA,2021-11-01,2026-11-30,yes,0.36
+3,antiai,AI debate,AI; BA,2021-11-01,2026-11-30,yes,0.13
+3,ArtistLounge,Creative work,AI,2021-11-01,2026-11-30,yes,0.27
+3,moderatepolitics,General political,AI,2021-11-01,2026-11-30,yes,0.75
+3,fuckcars,Lifestyle-political,BA,2020-01-01,2026-11-30,yes,0.61
+3,DisasterUpdate,News (events),BA,2020-01-01,2026-11-30,yes,0.01
+4,AskReddit,General (comparator),CMV-P,2013-01-01,2026-11-30,yes,101.22
+4,news,General news,BA,2020-01-01,2026-11-30,yes,12.84
+4,unpopularopinion,Opinion forum (comparator),CMV-P,2013-01-01,2026-11-30,yes,7.35
+4,TrueUnpopularOpinion,Opinion forum (comparator),CMV-P,2013-01-01,2026-11-30,yes,1.24

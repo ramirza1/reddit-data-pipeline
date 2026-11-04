@@ -2,8 +2,8 @@
 
 Downloads, checks and converts the Reddit data used by four projects (CMV persuasion,
 CMV moderation, the AI backlash, borrowed animus). The plan (which subreddits, which dates,
-how much space) is in `docs/Reddit_Data_Download_Plan.xlsx`; the scripts read the same
-list from `config/subreddits.csv`.
+how much space) is in `Reddit_Data_Download_Plan.xlsx`, kept in this folder on OneDrive but not on
+GitHub; the scripts read the same list from `config/subreddits.csv`.
 
 ## Where things live
 
@@ -108,7 +108,7 @@ Install a torrent client too: [qBittorrent](https://www.qbittorrent.org) is free
 | `reddit_io.py` | Shared reading/writing helpers |
 
 `docs/data_format.md` explains the fields, deleted/removed content, and the processing
-each project needs.
+each project needs. `docs/data_checks/` records what each subreddit's checks found.
 
 ## Citing the data
 

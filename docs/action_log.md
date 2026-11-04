@@ -19,5 +19,6 @@ so anyone (including future you) can tell how each file came to be.
 | 2026-11-04 | 00:05 | Inventory of torrent downloads | `07_inventory_raw.py CMV.torrent` | All planned subreddits complete and readable except r/AskReddit (skipped). Extras ticked on purpose: AskALiberal, CapitalismVSocialism, AskConservatives, TexasPolitics, philly, askaconservative (added to plan). ~30 other names are torrent fragments (no usable data), incl. r/Portland |
 | 2026-11-04 | 00:05-00:24 | Convert r/CMV to Parquet | `05_convert_to_parquet.py changemyview` | 346,757 posts (345,098 torrent + 1,659 API 2026-09); 18,758,726 comments (18,644,355 + 114,371); comments took 19 min. Output in `RedditArchive/derived/changemyview/` |
 | 2026-11-04 | 00:26 | Thread-count check (archived vs Reddit's num_comments) | `08_check_thread_counts.py changemyview` | Coverage 1.02-1.04 (2023-11 to 2025-12) and 1.02 for 2026-09 API: archive complete; 2026 decline confirmed by Reddit's own counts |
-| | | Push repo to private GitHub | `git push -u origin main` | |
-| | | API pull, r/CMV 2026-01 to 2026-10 | `02_download_arcticshift_api.py changemyview --start 2026-01 --end 2026-10` | |
+| 2026-11-04 | 00:40 | Pushed repo to private GitHub | `git push -u origin main` | ramirza1/reddit-data-pipeline (private); reviewed: 20 files, no data, tests pass |
+| 2026-11-04 | 01:04 | Removed-comments check | `09_check_removed_comments.py changemyview` | From 2023-11, ~2/3 of Rule 2-removed comments have readable text (all `_meta`-flagged ones do); before 2023 under 7%. See `data_checks/changemyview.md` |
+| 2026-11-04 | 00:42- | API pull, r/CMV 2026-01 to 2026-10 | `02_download_arcticshift_api.py changemyview --start 2026-01 --end 2026-10` | |

@@ -13,6 +13,8 @@ priority,subreddit,community_type,projects,analysis_start,analysis_end,in_torren
 2,socialism,Ideological (left),AI,2021-11-01,2026-11-30,yes,0.53
 2,antiwork,Ideological / labor,AI,2021-11-01,2026-11-30,yes,3.96
 2,Libertarian,Ideological (right),AI,2021-11-01,2026-11-30,yes,2.17
+2,AskConservatives,Cross-partisan Q&A (right answers),AI; BA; CMV-P,2021-11-01,2026-11-30,not checked,
+2,AskALiberal,Cross-partisan Q&A (left answers),AI; BA; CMV-P,2021-11-01,2026-11-30,not checked,
 2,technology,Tech topical,AI,2021-11-01,2026-11-30,yes,5.22
 2,Futurology,Tech topical,AI,2021-11-01,2026-11-30,yes,2.0
 2,ChatGPT,AI topical,AI,2021-11-01,2026-11-30,yes,1.3

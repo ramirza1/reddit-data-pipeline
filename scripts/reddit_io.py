@@ -10,6 +10,8 @@ import csv
 import io
 import json
 import os
+import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterator
@@ -68,8 +70,47 @@ def norm_sub(name: str) -> str:
 
 # --------------------------------------------------------------------------- reading
 
-def iter_lines(path: str | os.PathLike) -> Iterator[str]:
-    """Yield decoded lines from a .zst ndjson file (or a plain .ndjson/.jsonl file)."""
+class _Progress:
+    """Prints a one-line progress bar to the console, based on how much of the
+    compressed file has been read. Updates at most every couple of seconds."""
+
+    def __init__(self, path: Path, fh, every: float = 2.0):
+        self.total = max(os.path.getsize(path), 1)
+        self.fh, self.every = fh, every
+        self.name = path.name if len(path.name) <= 40 else path.name[:37] + "..."
+        self.t0 = self.last = time.time()
+        self.lines = 0
+
+    @staticmethod
+    def _fmt(sec: float) -> str:
+        sec = int(sec)
+        return f"{sec // 3600}h{sec % 3600 // 60:02d}m" if sec >= 3600 else f"{sec // 60}m{sec % 60:02d}s"
+
+    def _draw(self, frac: float, final: bool = False) -> None:
+        elapsed = time.time() - self.t0
+        left = elapsed * (1 - frac) / frac if frac > 0.001 else 0
+        bar = "#" * int(frac * 25)
+        tail = f"done in {self._fmt(elapsed)}" if final else f"{self._fmt(elapsed)} elapsed, ~{self._fmt(left)} left"
+        sys.stderr.write(f"\r  {self.name:<40} [{bar:<25}] {frac:6.1%}  {self.lines / 1e6:6.2f}M lines  {tail}   ")
+        sys.stderr.flush()
+
+    def tick(self) -> None:
+        self.lines += 1
+        if self.lines & 0x1FFF:  # only look at the clock every 8,192 lines
+            return
+        now = time.time()
+        if now - self.last >= self.every:
+            self.last = now
+            self._draw(min(self.fh.tell() / self.total, 1.0))
+
+    def close(self) -> None:
+        self._draw(1.0, final=True)
+        sys.stderr.write("\n")
+
+
+def iter_lines(path: str | os.PathLike, progress: bool = True) -> Iterator[str]:
+    """Yield decoded lines from a .zst ndjson file (or a plain .ndjson/.jsonl file).
+    Shows a progress bar for files over 20 MB unless progress=False."""
     path = Path(path)
     if path.suffix in (".ndjson", ".jsonl", ".json"):
         with open(path, encoding="utf-8") as fh:
@@ -79,18 +120,23 @@ def iter_lines(path: str | os.PathLike) -> Iterator[str]:
                     yield line
         return
     with open(path, "rb") as fh:
+        prog = _Progress(path, fh) if progress and os.path.getsize(path) > 20e6 else None
         dctx = zstandard.ZstdDecompressor(max_window_size=MAX_WINDOW)
         with dctx.stream_reader(fh) as reader:
             text = io.TextIOWrapper(reader, encoding="utf-8", errors="replace", newline="\n")
             for line in text:
                 line = line.rstrip("\n")
                 if line:
+                    if prog:
+                        prog.tick()
                     yield line
+        if prog:
+            prog.close()
 
 
-def iter_records(path: str | os.PathLike, on_error: str = "skip") -> Iterator[dict]:
+def iter_records(path: str | os.PathLike, on_error: str = "skip", progress: bool = True) -> Iterator[dict]:
     """Yield parsed JSON objects. Bad lines are skipped (counted by callers if needed)."""
-    for line in iter_lines(path):
+    for line in iter_lines(path, progress=progress):
         try:
             yield json.loads(line)
         except json.JSONDecodeError:

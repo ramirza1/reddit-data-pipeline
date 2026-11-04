@@ -33,32 +33,41 @@ RedditArchive/
 
 ## Setup (Windows, PowerShell)
 
+The virtual environment lives outside OneDrive, so OneDrive doesn't sync thousands of package files.
+
 ```powershell
-cd "C:\Users\rmirza\Documents\OneDrive\Documents\Work, Research, Articles and Blog Posts\PhD\Year 2\Reddit Data Pipeline"
-py -m venv .venv
-.venv\Scripts\Activate.ps1
+py -m venv C:\Users\rmirza\venvs\reddit-data-pipeline
+C:\Users\rmirza\venvs\reddit-data-pipeline\Scripts\Activate.ps1
+cd "C:\Users\rmirza\Documents\OneDrive\Documents\Work, Research, Articles and Blog Posts\PhD\reddit-data-pipeline"
 pip install -r requirements.txt
-Copy-Item config\paths.example.yaml config\paths.yaml   # then edit the drive letter
-python scripts\00_setup_folders.py --project "CMV Persuasion"
+Copy-Item config\paths.example.yaml config\paths.yaml   # then edit raw_root etc.
+python scripts\00_setup_folders.py
 python tests\run_tests.py                               # checks everything works, no internet needed
 ```
+
+Raw data currently lives in `C:\Users\rmirza\Documents\RedditArchive` (local, not synced). To move it to an
+external drive later, copy the folder and change `raw_root` and `derived_root` in `paths.yaml`.
 
 Install a torrent client too: [qBittorrent](https://www.qbittorrent.org) is free.
 
 ## The r/changemyview pilot
 
-1. **Check sizes before downloading.** Save the `.torrent` file for the Watchful1
-   per-subreddit dump (2005-06 to 2025-12) from
-   [Academic Torrents](https://academictorrents.com/details/3e3f64dee22dc304cdd2546254ca1f8e8ae542b4)
-   into `RedditArchive\torrents\`, then:
-   ```powershell
-   python scripts\01_torrent_file_sizes.py E:\RedditArchive\torrents\<file>.torrent
+1. **Add the Watchful1 per-subreddit torrent (2005-06 to 2025-12) with its magnet link.** Its Academic Torrents
+   page and `.torrent` link return errors (as of Nov 2026), but people are still sharing it. In qBittorrent,
+   *File → Add Torrent Link*, paste the line below, untick **Start torrent**, and save to
+   `RedditArchive\watchful1_subreddits_2005-06_to_2025-12`:
    ```
-   Paste the sizes into the plan spreadsheet.
-2. **Download the two r/CMV files.** In qBittorrent: add the torrent, choose
-   `watchful1_subreddits_2005-06_to_2025-12` as the save folder, right-click the file
-   list → *Select None*, filter for `changemyview`, tick its two files, OK.
-3. **Pull 2026 so far through the API** (no torrent needed; a few hours):
+   magnet:?xt=urn:btih:3e3f64dee22dc304cdd2546254ca1f8e8ae542b4&tr=udp%3A%2F%2Ftracker.opentrackr.org%3A1337%2Fannounce&tr=https%3A%2F%2Facademictorrents.com%2Fannounce.php
+   ```
+   Once the file list appears (79,955 files, 3.97 TB), right-click → **Export .torrent** into
+   `RedditArchive\torrents\` and check sizes:
+   ```powershell
+   python scripts\01_torrent_file_sizes.py "C:\Users\rmirza\Documents\RedditArchive\torrents\<file>.torrent"
+   ```
+2. **Download only the files you want.** Click the torrent, open the **Content** tab, press **Select None**, type the
+   subreddit name in the filter box, tick its `_comments.zst` and `_submissions.zst`, then **Start**.
+   **Never start it with everything selected:** that is 3.97 TB. r/changemyview is 4.06 GiB.
+3. **Pull 2026 so far through the API** (no torrent needed; an hour or two):
    ```powershell
    python scripts\02_download_arcticshift_api.py changemyview --start 2026-01 --end 2026-09
    ```
@@ -75,7 +84,7 @@ Install a torrent client too: [qBittorrent](https://www.qbittorrent.org) is free
 
 ## Then, for everything else
 
-- **2005-2025:** tick the plan's priority 1-2 subreddits in the same torrent.
+- **2005-2025:** tick the plan's priority 1-2 subreddits in the same torrent (60.6 GB; all 48 are 190.8 GB).
 - **2026:** for each month, download that month's Arctic Shift dump (68-80 GB) into
   `staging_monthly_dumps\`, run
   `python scripts\03_extract_monthly_dumps.py --month 2026-01`,

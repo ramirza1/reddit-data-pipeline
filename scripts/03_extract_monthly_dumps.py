@@ -36,8 +36,6 @@ def extract_file(path: Path, targets: dict[str, str], out_dir: Path) -> dict[str
     try:
         for line in iter_lines(path):
             n_lines += 1
-            if n_lines % 5_000_000 == 0:
-                print(f"    {n_lines/1e6:,.0f}M lines, {time.time()-t0:,.0f}s")
             hits = {m.lower() for m in SUB_RE.findall(line)}
             if not hits & targets.keys():
                 continue

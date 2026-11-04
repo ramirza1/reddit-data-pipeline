@@ -54,13 +54,32 @@ the monthly table is in `RedditArchive/logs/checks/changemyview_monthly.csv`.
 | 2026-09 | 1,659 | 114,371 | ~1 hour; frequent HTTP 422 retries (server busy) |
 
 September 2025 in the torrent had 3,685 posts and 250,584 comments, so 2026-09 is less than half.
-Either activity fell, or the API returns fewer items than the dumps (e.g. removed ones). Check against
-Arctic Shift's `time_series` counts and, once available, the 2026-09 monthly dump extract.
+
+**The API pull is complete.** Arctic Shift's own count for 2026-09 (`time_series`, r/changemyview/comments/count)
+is 114,545, against 114,371 pulled (99.8%). For 2024-2025, the same series matches the torrent counts from
+`04_check_data.py` (e.g. 2024-01: 203,927 in both; 2025-10: 274,227 vs 274,234), which confirms the torrent is complete.
+
+**r/CMV participation fell through 2026** (comments per month, Arctic Shift `time_series`, 3 Nov 2026):
+
+| | Jan | Feb | Mar | Apr | May | Jun | Jul | Aug | Sep | Oct | Nov | Dec |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2024 | 203,927 | 204,134 | 216,114 | 217,201 | 210,782 | 174,896 | 215,336 | 201,936 | 219,992 | 211,425 | 196,964 | 168,840 |
+| 2025 | 219,807 | 263,273 | 268,617 | 221,091 | 269,477 | 330,889 | 302,980 | 247,688 | 250,584 | 274,227 | 205,514 | 172,254 |
+| 2026 | 195,020 | 167,186 | 154,853 | 176,068 | 131,892 | 149,739 | 119,688 | 96,415 | 114,545 | 73,526 | (partial) | |
+
+A gradual slide, not a step, while Reddit-wide comments per month stay at ~350-360M in the 2026 dumps,
+so this looks like a real fall in participation rather than a collection gap. Posts fell by about the
+same share (3,685 in 2025-09 vs 1,659 in 2026-09). To check: whether comparable discussion forums fell
+too, and r/CMV announcements for rule or moderation changes in late 2025 / early 2026. Matters for the
+persuasion study's post-2022 trends (H5), 2026 sample sizes, and who remains.
 
 ### Still to check
 - [ ] OP text available in eligible threads, by year
-- [ ] Comments per thread over time; the October 2023 jump against an independent count
+- [x] October 2023 jump: matches Arctic Shift's own counts, so it is in the source, not our download
+- [ ] Comments per thread over time
 - [ ] OP-awarded deltas confirmed by DeltaBot, by month
 - [ ] 2019-2022 against the CIND copy
-- [ ] 2026-09 API counts against the time_series endpoint and the monthly dump
-- [ ] 2026-01 to 2026-08 (API pull), once downloaded
+- [x] 2026-09 API counts against the time_series endpoint (99.8% match)
+- [ ] 2026 decline: comparison forums; r/CMV rule/mod changes
+- [ ] 2026-09 API counts against the monthly dump extract
+- [ ] 2026-01 to 2026-10 (API pull), once downloaded

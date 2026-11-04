@@ -42,6 +42,7 @@ priority,subreddit,community_type,projects,analysis_start,analysis_end,in_torren
 3,aiwars,AI debate,AI; BA,2021-11-01,2026-11-30,yes,0.36
 3,antiai,AI debate,AI; BA,2021-11-01,2026-11-30,yes,0.13
 3,ArtistLounge,Creative work,AI,2021-11-01,2026-11-30,yes,0.27
+3,CapitalismVSocialism,Ideological debate,AI; BA; CMV-P,2021-11-01,2026-11-30,not checked,
 3,moderatepolitics,General political,AI,2021-11-01,2026-11-30,yes,0.75
 3,fuckcars,Lifestyle-political,BA,2020-01-01,2026-11-30,yes,0.61
 3,DisasterUpdate,News (events),BA,2020-01-01,2026-11-30,yes,0.01

@@ -205,6 +205,11 @@ def main():
     assert "coverage" in out and (raw / "logs" / "checks" / "changemyview_thread_counts.csv").exists()
     print("08 thread counts: ok")
 
+    # 09 removed comments
+    out = run("scripts/09_check_removed_comments.py", "changemyview", "--config", cfg)
+    assert "Route 1" in out and "Route 2" in out
+    print("09 removed comments: ok")
+
     # 06 manifest
     out = run("scripts/06_build_manifest.py", "--config", cfg, "--sha256")
     assert (raw / "MANIFEST.csv").read_text().count("\n") >= 6

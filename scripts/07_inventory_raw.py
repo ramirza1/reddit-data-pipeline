@@ -11,6 +11,10 @@ For every .zst file under watchful1_subreddits_2005-06_to_2025-12 it:
 Then it lists subreddits in config/subreddits.csv that have no files, and files on
 disk that aren't in the plan (things you ticked as extras).
 
+Files you didn't tick can still appear: torrent pieces span neighbouring files, so the
+client writes fragments of them. Those show up as "unselected fragment". They hold no
+usable data and can be ignored (or deleted once the torrent is stopped).
+
 Fast: it reads only the first few KB of each file. Writes
 <raw_root>/logs/checks/inventory_watchful1.csv.
 """
@@ -89,7 +93,8 @@ def main() -> None:
             readable = f"error: {type(e).__name__}"
         rows.append({"subreddit": sub, "kind": kind, "file": p.name, "gb_on_disk": round(on_disk / 1e9, 3),
                      "gb_in_torrent": round(want / 1e9, 3) if want else "", "status": status,
-                     "readable": readable, "first_record_subreddit": first_sub, "first_record_date": first_date})
+                     "readable": readable, "first_record_subreddit": first_sub, "first_record_date": first_date,
+                     "verdict": ""})
 
     out.parent.mkdir(parents=True, exist_ok=True)
     with open(out, "w", newline="", encoding="utf-8") as fh:
@@ -97,26 +102,36 @@ def main() -> None:
         w.writeheader()
         w.writerows(rows)
 
+    for r in rows:
+        bad_read = r["readable"] != "yes"
+        if r["status"] == "complete" and not bad_read:
+            r["verdict"] = "OK"
+        elif bad_read or r["status"].startswith("incomplete"):
+            r["verdict"] = "unselected fragment"
+        else:
+            r["verdict"] = r["status"]
+
     by_sub: dict[str, dict] = {}
     for r in rows:
         d = by_sub.setdefault(norm_sub(r["subreddit"]), {"name": r["subreddit"], "kinds": set(), "gb": 0.0, "problems": []})
         d["kinds"].add(r["kind"])
         d["gb"] += r["gb_on_disk"]
-        if r["status"] != "complete" or r["readable"] != "yes":
-            d["problems"].append(f"{r['kind']}: {r['status']}, readable={r['readable']}")
+        if r["verdict"] != "OK":
+            d["problems"].append(r["kind"])
 
     planned = {norm_sub(r["subreddit"]): r["subreddit"] for r in load_subreddits()}
-    print(f"\n{len(by_sub)} subreddits on disk, {sum(d['gb'] for d in by_sub.values()):,.1f} GB\n")
-    print(f"{'subreddit':<26}{'GB':>8}  files   in plan   status")
-    for key in sorted(by_sub, key=lambda k: -by_sub[k]["gb"]):
-        d = by_sub[key]
-        files = "both" if d["kinds"] == {"comments", "submissions"} else "/".join(sorted(d["kinds"])) + " only"
-        status = "OK" if not d["problems"] else "; ".join(d["problems"])
-        print(f"{d['name']:<26}{d['gb']:8.2f}  {files:<7} {'yes' if key in planned else 'EXTRA':<9} {status}")
-    missing = [name for key, name in planned.items() if key not in by_sub]
-    print(f"\nIn the plan but not on disk ({len(missing)}): {', '.join(missing) if missing else 'none'}")
-    extras = [by_sub[k]["name"] for k in by_sub if k not in planned]
-    print(f"On disk but not in the plan ({len(extras)}): {', '.join(extras) if extras else 'none'}")
+    good = {k: d for k, d in by_sub.items() if not d["problems"] and d["kinds"] == {"comments", "submissions"}}
+    print(f"\n{len(good)} subreddits complete (both files OK), "
+          f"{sum(d['gb'] for d in good.values()):,.1f} GB\n")
+    print(f"{'subreddit':<26}{'GB':>8}  in plan")
+    for key in sorted(good, key=lambda k: -good[k]["gb"]):
+        print(f"{good[key]['name']:<26}{good[key]['gb']:8.2f}  {'yes' if key in planned else 'EXTRA'}")
+    missing = [name for key, name in planned.items() if key not in good]
+    print(f"\nIn the plan but not complete on disk ({len(missing)}): {', '.join(missing) if missing else 'none'}")
+    extras = [good[k]["name"] for k in good if k not in planned]
+    print(f"Complete but not in the plan ({len(extras)}): {', '.join(extras) if extras else 'none'}")
+    frag = [by_sub[k]["name"] for k in by_sub if k not in good]
+    print(f"Unselected fragments, no usable data ({len(frag)}): {', '.join(frag) if frag else 'none'}")
     print(f"\nFull table: {out}")
 
 

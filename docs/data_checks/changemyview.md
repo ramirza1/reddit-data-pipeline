@@ -47,9 +47,20 @@ the monthly table is in `RedditArchive/logs/checks/changemyview_monthly.csv`.
    - AutoModerator comments rise from mid-2024 (about 600-1,350 a month, from about 200),
      a moderation change.
 
+## 2026 API pull
+
+| Month | Posts | Comments | Notes |
+|---|---|---|---|
+| 2026-09 | 1,659 | 114,371 | ~1 hour; frequent HTTP 422 retries (server busy) |
+
+September 2025 in the torrent had 3,685 posts and 250,584 comments, so 2026-09 is less than half.
+Either activity fell, or the API returns fewer items than the dumps (e.g. removed ones). Check against
+Arctic Shift's `time_series` counts and, once available, the 2026-09 monthly dump extract.
+
 ### Still to check
 - [ ] OP text available in eligible threads, by year
 - [ ] Comments per thread over time; the October 2023 jump against an independent count
 - [ ] OP-awarded deltas confirmed by DeltaBot, by month
 - [ ] 2019-2022 against the CIND copy
-- [ ] 2026-01 onward (API pull), once downloaded
+- [ ] 2026-09 API counts against the time_series endpoint and the monthly dump
+- [ ] 2026-01 to 2026-08 (API pull), once downloaded

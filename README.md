@@ -86,15 +86,28 @@ Install a torrent client too: [qBittorrent](https://www.qbittorrent.org) is free
 
 ## Then, for everything else
 
-- **2005-2025:** tick the plan's priority 1-2 subreddits in the same torrent (60.6 GB; all 48 are 190.8 GB).
-- **2026:** for each month, download that month's Arctic Shift dump (68-80 GB) into
-  `staging_monthly_dumps\`, run
-  `python scripts\03_extract_monthly_dumps.py --month 2026-01`,
-  check `_summary.csv`, then delete the dump or hand it to CIND. Expect 1-3 hours per
-  month on a laptop. Once a month's dump is extracted, it replaces the API files for
-  that month automatically in step 5.
-- October's dump should appear around 10-12 November, and November's (with the midterms)
-  around 10-12 December. December's is at risk from Reddit's 12 January API deadline.
+The data comes in two layers:
+
+1. **Whole-Reddit archive** (needed for user histories). Every monthly file, kept untouched on the 8 TB
+   drive (Seagate Expansion Desktop, ordered Nov 2026), about 4.6 TB to the 2026 midterms. Download in this order:
+   - **2026-01 to 2026-11** monthly torrents (60-80 GB each; the most at risk of disappearing)
+   - **2025-01 to 2025-12** monthly torrents (~56 GB each)
+   - **2005-06 to 2024-12** in one torrent (3.12 TB; you can tick individual months)
+
+   Check your internet plan's monthly data cap first. CIND already holds 2005-2022.
+2. **Per-subreddit working set.** Full histories (2005-2025) from the Watchful1 torrent, which is quick to
+   read, plus each 2026 month cut out of the archive with
+   `python scripts\03_extract_monthly_dumps.py --files <RC/RS files>`. Once a month's extract exists,
+   it replaces the API files for that month automatically in step 5.
+
+Keep `derived_root` (Parquet) on the laptop's internal drive for fast queries; raw files can live on the
+external hard drive.
+
+October's dump should appear around 10-12 November, and November's (with the midterms)
+around 10-12 December. December's is at risk from Reddit's 12 January API deadline.
+
+Still to write: a user-history extractor (`03` filters by subreddit; user histories need the same pass
+filtered by author).
 
 ## Scripts
 

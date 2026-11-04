@@ -134,6 +134,7 @@ def main():
     import importlib
     dl = importlib.import_module("02_download_arcticshift_api")
     dl.PAUSE = 0
+    dl.REPORT_EVERY = 0
     import logging
     logging.basicConfig(level=logging.WARNING)
     client = dl.Client(f"http://127.0.0.1:{srv.server_port}")

@@ -9,7 +9,8 @@ docs ask heavy users to use the dumps.
     python scripts/02_download_arcticshift_api.py changemyview --start 2026-01 --end 2026-09
     python scripts/02_download_arcticshift_api.py changemyview --start 2026-01 --end 2026-09 --kinds submissions
 
-Re-running skips months that already finished, so it is safe to stop and restart.
+Re-running skips months that already finished, so it is safe to stop (Ctrl+C) and restart;
+a month that was interrupted starts again from its beginning. A progress line appears every minute.
 Output: <raw_root>/arcticshift_api/<subreddit>/<subreddit>_<kind>_<YYYY-MM>.zst
 """
 from __future__ import annotations
@@ -29,6 +30,7 @@ from reddit_io import ZstLineWriter, load_paths
 BASE = "https://arctic-shift.photon-reddit.com"
 ENDPOINT = {"submissions": "/api/posts/search", "comments": "/api/comments/search"}
 PAUSE = 1.0  # seconds between requests; the docs say "a couple per second" is fine
+REPORT_EVERY = 60  # seconds between progress lines
 
 log = logging.getLogger("arcticshift")
 
@@ -105,8 +107,18 @@ def download_month(client: Client, sub: str, kind: str, ym: str, out_dir: Path) 
     after = lo - 1  # we de-duplicate, so it doesn't matter whether 'after' is inclusive
     seen_at_edge: set[str] = set()
     n = 0
+    t0 = last_report = time.time()
     with ZstLineWriter(out) as w:
         while True:
+            now = time.time()
+            if now - last_report >= REPORT_EVERY and n:
+                last_report = now
+                frac = min(max((after - lo) / (hi - lo), 0), 1)
+                elapsed = now - t0
+                left = elapsed * (1 - frac) / frac if frac > 0.01 else 0
+                reached = datetime.fromtimestamp(max(after, lo), tz=timezone.utc).strftime("%d %b %H:%M")
+                log.info("  %s %s %s: up to %s UTC, %5.1f%% of month, %s rows, %d min elapsed, ~%d min left",
+                         sub, kind, ym, reached, frac * 100, f"{n:,}", elapsed // 60, left // 60)
             params = {"subreddit": sub, "after": after, "before": hi, "sort": "asc", "limit": "auto"}
             data = client.get(ENDPOINT[kind], params).get("data") or []
             new = [d for d in data if d["id"] not in seen_at_edge and lo <= int(d["created_utc"]) < hi]
@@ -135,12 +147,15 @@ def download_month(client: Client, sub: str, kind: str, ym: str, out_dir: Path) 
 
 
 def main() -> None:
+    global PAUSE
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("subreddit")
     ap.add_argument("--start", required=True, help="first month, YYYY-MM")
     ap.add_argument("--end", required=True, help="last month, YYYY-MM (inclusive)")
     ap.add_argument("--kinds", nargs="+", default=["submissions", "comments"], choices=["submissions", "comments"])
     ap.add_argument("--out-dir", type=Path, help="default: <raw_root>/arcticshift_api/<subreddit>")
+    ap.add_argument("--pause", type=float, default=PAUSE,
+                    help="seconds to wait between requests (default 1.0; 0.5 is still polite)")
     ap.add_argument("--base-url", default=BASE, help=argparse.SUPPRESS)
     ap.add_argument("--config")
     args = ap.parse_args()
@@ -160,6 +175,7 @@ def main() -> None:
         handlers=[logging.StreamHandler(sys.stdout),
                   logging.FileHandler(out_dir / "download_log.txt", encoding="utf-8")],
     )
+    PAUSE = args.pause
     client = Client(args.base_url, contact)
     total = 0
     for ym in months(args.start, args.end):

@@ -127,6 +127,7 @@ filtered by author).
 | `06_build_manifest.py` | Lists every raw file with size and SHA-256 |
 | `07_inventory_raw.py` | Checks torrent downloads: complete, readable, in the plan or extra |
 | `08_check_thread_counts.py` | Archived comments vs Reddit's own `num_comments`, by month (collection check) |
+| `09_check_removed_comments.py` | Whether removed comments' text is readable, by year (`_meta` flags and moderator notices) |
 | `reddit_io.py` | Shared reading/writing helpers |
 
 `docs/data_format.md` explains the fields, deleted/removed content, and the processing

@@ -64,3 +64,17 @@ as a cross-check:
       whole-Reddit archive and the user-history extractor)
 - [ ] Forum announcements and Reddit platform announcements (r/reddit, r/modnews), late 2025 to 2026
 - [ ] Wayback Machine snapshots of weekly visitors/contributions for key forums, Sep 2025 vs now
+
+## Download scope for the whole-Reddit archive (decided 4 Nov 2026)
+
+- r/CMV: full history through the API and the per-subreddit torrent, kept as a stand-alone dataset.
+- Other subreddits, 2026: monthly whole-Reddit dumps, extracted (the API is too slow at this scale).
+- Whole-Reddit archive: from **2022-01** onward (about 3.1 TB to 2026-11), overlapping CIND's 2005-2022 copy by
+  one year so the two can be cross-checked before joining.
+
+## CGA-style dataset (next)
+
+- Rebuild the Conversations Gone Awry format (paths ending in a Rule 2 removal, paired with on-track paths from
+  the same thread) for 2023-2026, as a replication; advisors have questioned the matched-pair design, so the
+  main analysis may use a different design.
+- Key question: is the text of removed comments readable? `09_check_removed_comments.py` measures it by year.

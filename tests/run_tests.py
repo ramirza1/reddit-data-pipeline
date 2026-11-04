@@ -46,7 +46,8 @@ def make_comment(i, sub, ts, link):
 
 def make_post(i, sub, ts, crosspost_from=None):
     p = {"id": f"p{i}", "subreddit": sub, "author": "op", "title": "CMV: x", "selftext": "because",
-         "created_utc": ts, "num_comments": 2, "score": 10, "edited": 1767300000}
+         "created_utc": ts, "num_comments": 10, "score": 10, "edited": 1767300000, "retrieved_on": ts + 5,
+         "_meta": {"retrieved_2nd_on": ts + 36 * 3600}}
     if crosspost_from:
         p["crosspost_parent_list"] = [{"subreddit": crosspost_from, "id": "zz"}]
     return p
@@ -187,6 +188,22 @@ def main():
     assert "p6000" not in posts.column("id").to_pylist()
     assert comments.schema.field("created_utc").type == "int64"
     print("05 convert to parquet: ok (no double counting, types fixed)")
+
+    # 07 inventory: torrent lists files; disk has changemyview (sizes differ -> "incomplete")
+    tor2 = tmp / "w.torrent"
+    wfiles = [{"path": ["subreddits25", p.name], "length": p.stat().st_size} for p in wdir.glob("*.zst")]
+    wfiles.append({"path": ["subreddits25", "politics_comments.zst"], "length": 5})
+    tor2.write_bytes(benc({"info": {"name": "reddit", "files": wfiles, "piece length": 1, "pieces": b""}}))
+    out = run("scripts/07_inventory_raw.py", tor2, "--folder", raw / "watchful1_subreddits_2005-06_to_2025-12",
+              "--out", tmp / "inv.csv")
+    inv = (tmp / "inv.csv").read_text()
+    assert "complete" in inv and "2025-06-01" in inv and "changemyview" in out
+    print("07 inventory: ok")
+
+    # 08 thread counts on the Parquet output
+    out = run("scripts/08_check_thread_counts.py", "changemyview", "--config", cfg, "--start-year", "2025")
+    assert "coverage" in out and (raw / "logs" / "checks" / "changemyview_thread_counts.csv").exists()
+    print("08 thread counts: ok")
 
     # 06 manifest
     out = run("scripts/06_build_manifest.py", "--config", cfg, "--sha256")

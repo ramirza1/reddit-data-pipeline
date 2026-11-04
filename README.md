@@ -73,16 +73,21 @@ Install a torrent client too: [qBittorrent](https://www.qbittorrent.org) is free
    ```powershell
    python scripts\02_download_arcticshift_api.py changemyview --start 2026-01 --end 2026-09
    ```
-4. **Check it:**
+4. **Check the download and the data:**
    ```powershell
-   python scripts\04_check_data.py changemyview --start 2013-01-01
+   python scripts\07_inventory_raw.py "C:\Users\rmirza\Documents\RedditArchive\torrents\<file>.torrent"
+   python scripts\04_check_data.py changemyview
    ```
-   Look for empty months, jumps around 2023, and the share of threads whose post is present.
+   Look for incomplete files, empty months, jumps around 2023, and the share of threads whose post is present.
 5. **Convert to Parquet:**
    ```powershell
    python scripts\05_convert_to_parquet.py changemyview
    ```
-6. **Record what you have:** `python scripts\06_build_manifest.py --sha256`
+6. **Check collection against Reddit's own counts:**
+   ```powershell
+   python scripts\08_check_thread_counts.py changemyview
+   ```
+7. **Record what you have:** `python scripts\06_build_manifest.py --sha256`, and a line in `docs/action_log.md`.
 
 ## Then, for everything else
 
@@ -120,10 +125,13 @@ filtered by author).
 | `04_check_data.py` | Rows per month by source, gaps, deletions, thread coverage |
 | `05_convert_to_parquet.py` | One Parquet dataset per subreddit and kind, no double counting |
 | `06_build_manifest.py` | Lists every raw file with size and SHA-256 |
+| `07_inventory_raw.py` | Checks torrent downloads: complete, readable, in the plan or extra |
+| `08_check_thread_counts.py` | Archived comments vs Reddit's own `num_comments`, by month (collection check) |
 | `reddit_io.py` | Shared reading/writing helpers |
 
 `docs/data_format.md` explains the fields, deleted/removed content, and the processing
 each project needs. `docs/data_checks/` records what each subreddit's checks found.
+`docs/action_log.md` records every download, extraction and check with its date: add a line each time.
 
 ## Citing the data
 

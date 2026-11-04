@@ -1,0 +1,23 @@
+# Action log
+
+What was run, when, and what came out of it. Newest entries at the bottom of each day.
+Times are US Eastern. Add a line whenever you download, extract, convert or check data,
+so anyone (including future you) can tell how each file came to be.
+
+| Date | Time | Action | Command / details | Result |
+|---|---|---|---|---|
+| 2026-11-03 | evening | Created the pipeline repo, plan spreadsheet and plan doc | scripts 00-06, `config/subreddits.csv` | Tests pass on synthetic data |
+| 2026-11-03 | 21:55 | Tried to open the Watchful1 per-subreddit torrent pages | academictorrents.com/details/3e3f64de... and /1614740a... | Both pages error; `.torrent` download link returns 404 |
+| 2026-11-03 | 22:13 | Added the torrents by magnet link in qBittorrent | infohash `3e3f64dee22dc304cdd2546254ca1f8e8ae542b4` (2005-06 to 2025-12) | File list retrieved from peers: 79,955 files, 3.97 TB. 2024-12 version removed |
+| 2026-11-03 | 22:19 | Downloaded r/changemyview 2005-2025 | `changemyview_comments.zst` (3.89 GiB), `changemyview_submissions.zst` (136.8 MiB) | Complete (100%) |
+| 2026-11-03 | 22:20 | Torrent sizes for the plan | `01_torrent_file_sizes.py CMV.torrent` | All 48 planned subreddits present; 190.8 GB in total |
+| 2026-11-03 | 22:36 | Checked r/CMV | `04_check_data.py changemyview` | 345,098 posts, 18,644,355 comments, 2013-01 to 2025-12, no gaps; collection break 2023-06 (see `data_checks/changemyview.md`) |
+| 2026-11-03 | 22:39-23:37 | API pull, r/CMV 2026-09 | `02_download_arcticshift_api.py changemyview --start 2026-09 --end 2026-09` | 1,659 posts, 114,371 comments; ~1 hour; frequent HTTP 422 retries |
+| 2026-11-03 | 23:09-23:40 | Downloaded the other planned subreddits from the torrent | qBittorrent, all except r/AskReddit, plus extras | 89.75 GiB in total |
+| 2026-11-03 | 23:42 | Ordered external drive | Seagate Expansion Desktop 8TB (STNP8000400), $279.99 | For the whole-Reddit archive |
+| 2026-11-03 | 23:51 | Checked API completeness and the 2026 decline | Arctic Shift `time_series` counts, r/CMV and comparison subreddits | 2026-09 API pull = 99.8% of Arctic Shift's count. Political and debate forums down 21-75% Sep 2025 to Sep 2026; non-political controls flat; r/AskReddit +60% |
+| | | Inventory of torrent downloads | `07_inventory_raw.py <torrent>` | |
+| | | Convert r/CMV to Parquet | `05_convert_to_parquet.py changemyview` | |
+| | | Thread-count check (archived vs Reddit's num_comments) | `08_check_thread_counts.py changemyview` | |
+| | | Push repo to private GitHub | `git push -u origin main` | |
+| | | API pull, r/CMV 2026-01 to 2026-10 | `02_download_arcticshift_api.py changemyview --start 2026-01 --end 2026-10` | |

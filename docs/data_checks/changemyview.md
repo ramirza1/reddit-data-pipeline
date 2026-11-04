@@ -91,6 +91,43 @@ Coverage = archived comments posted before Reddit's snapshot / Reddit's `num_com
   didn't miss anything.
 - 2024-03 has only 5,636 usable comments: the same gap in Arctic Shift's second fetch noted above.
 
+## Can we read removed comments? (`09_check_removed_comments.py`, 4 Nov 2026)
+
+**Route 1, Arctic Shift `_meta` flags (2023-11 onward):** every comment flagged as removed later still has its text.
+
+| Year | Flagged mod-removed | Text readable | Flagged deleted | Text readable |
+|---|---|---|---|---|
+| 2023 (Nov-Dec) | 9,107 | 100% | 10,039 | 100% |
+| 2024 | 57,342 | 100% | 65,026 | 100% |
+| 2025 | 87,956 | 100% | 82,123 | 100% |
+| 2026 (Sep so far) | 5,761 | 100% | 2,666 | 100% |
+
+**Route 2, moderator Rule 2 notices (any year):** a moderator comment mentioning "rule 2" replies to the removed
+comment. The replied-to comment is in the archive ~99% of the time in every year; whether its text is readable:
+
+| Years | Notices per year | Text of the removed comment readable |
+|---|---|---|
+| 2013-2022 (Pushshift) | 1,500-13,900 | 0.2-6.8% |
+| 2023 (mixed collectors) | 12,024 | 63.9% |
+| 2024 | 22,645 | 72.9% |
+| 2025 | 36,083 | 65.0% |
+| 2026 (Sep) | 1,103 | 66.4% |
+
+**What this means**
+
+- **2023-11 onward: yes, for about two-thirds of Rule 2 removals.** Those were removed after the archive
+  captured them. The other third were removed before capture (likely instant AutoModerator or filter
+  removals) and have no text. These are probably the most blatant cases, so readable removals lean
+  towards borderline and manual decisions, which suits the threshold question (H3c) but is a selection
+  issue to state.
+- **2023-06 to 2023-10:** text is often there, but there's no `_meta` flag, so removals have to be found
+  through moderator notices.
+- **Before 2023: no.** Pushshift captured too late; under 7% readable. The ConvoKit CGA-CMV corpus
+  (2015-2022), which has the text, stays the only source for that period. Keep it.
+- Moderator notices give a removal label in every year (~99% linked to the removed comment), with
+  ~16,000-23,000 readable removed comments a year in 2024-2025.
+- To check: precision of the "rule 2" match (sample notices; some may cite several rules or be warnings).
+
 ### Still to check
 - [ ] OP text available in eligible threads, by year
 - [x] October 2023 jump: matches Arctic Shift's own counts, so it is in the source, not our download
@@ -101,4 +138,6 @@ Coverage = archived comments posted before Reddit's snapshot / Reddit's `num_com
 - [x] 2026-09 API counts against the time_series endpoint (99.8% match)
 - [ ] 2026 decline: comparison forums; r/CMV rule/mod changes
 - [ ] 2026-09 API counts against the monthly dump extract
+- [x] Removed comments readable: yes from 2023-11 (about two-thirds of Rule 2 removals); not before 2023
+- [ ] Precision of the moderator-notice match (sample ~100 notices)
 - [ ] 2026-01 to 2026-10 (API pull), once downloaded

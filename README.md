@@ -132,6 +132,7 @@ filtered by author).
 `docs/data_format.md` explains the fields, deleted/removed content, and the processing
 each project needs. `docs/data_checks/` records what each subreddit's checks found.
 `docs/action_log.md` records every download, extraction and check with its date: add a line each time.
+`docs/research_notes.md` collects observations from the data worth following up.
 
 ## Citing the data
 

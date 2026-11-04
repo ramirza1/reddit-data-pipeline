@@ -33,12 +33,14 @@ RedditArchive/
 
 ## Setup (Windows, PowerShell)
 
-The virtual environment lives outside OneDrive, so OneDrive doesn't sync thousands of package files.
+The virtual environment is `.venv` in this folder (ignored by Git). VS Code activates it
+automatically when you open the folder and a terminal. OneDrive will sync it too; if that ever
+slows things down, recreate it outside OneDrive (e.g. `C:\Users\rmirza\venvs\reddit-data-pipeline`).
 
 ```powershell
-py -m venv C:\Users\rmirza\venvs\reddit-data-pipeline
-C:\Users\rmirza\venvs\reddit-data-pipeline\Scripts\Activate.ps1
 cd "C:\Users\rmirza\Documents\OneDrive\Documents\Work, Research, Articles and Blog Posts\PhD\reddit-data-pipeline"
+py -m venv .venv
+.venv\Scripts\Activate.ps1          # VS Code does this for you
 pip install -r requirements.txt
 Copy-Item config\paths.example.yaml config\paths.yaml   # then edit raw_root etc.
 python scripts\00_setup_folders.py

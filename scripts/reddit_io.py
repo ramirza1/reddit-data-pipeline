@@ -10,6 +10,7 @@ import csv
 import io
 import json
 import os
+import shutil
 import sys
 import time
 from datetime import datetime, timezone
@@ -77,7 +78,7 @@ class _Progress:
     def __init__(self, path: Path, fh, every: float = 2.0):
         self.total = max(os.path.getsize(path), 1)
         self.fh, self.every = fh, every
-        self.name = path.name if len(path.name) <= 40 else path.name[:37] + "..."
+        self.name = path.name if len(path.name) <= 26 else path.name[:23] + "..."
         self.t0 = self.last = time.time()
         self.lines = 0
 
@@ -89,9 +90,12 @@ class _Progress:
     def _draw(self, frac: float, final: bool = False) -> None:
         elapsed = time.time() - self.t0
         left = elapsed * (1 - frac) / frac if frac > 0.001 else 0
-        bar = "#" * int(frac * 25)
-        tail = f"done in {self._fmt(elapsed)}" if final else f"{self._fmt(elapsed)} elapsed, ~{self._fmt(left)} left"
-        sys.stderr.write(f"\r  {self.name:<40} [{bar:<25}] {frac:6.1%}  {self.lines / 1e6:6.2f}M lines  {tail}   ")
+        bar = "#" * int(frac * 10)
+        tail = f"done in {self._fmt(elapsed)}" if final else f"{self._fmt(elapsed)}, ~{self._fmt(left)} left"
+        line = f"  {self.name:<26} {frac:6.1%} [{bar:<10}] {self.lines / 1e6:5.2f}M  {tail}"
+        # Keep the line narrower than the window so \r can overwrite it instead of wrapping.
+        width = shutil.get_terminal_size((100, 20)).columns - 1
+        sys.stderr.write("\r" + line[:width].ljust(width))
         sys.stderr.flush()
 
     def tick(self) -> None:

@@ -18,6 +18,6 @@ so anyone (including future you) can tell how each file came to be.
 | 2026-11-03 | 23:51 | Checked API completeness and the 2026 decline | Arctic Shift `time_series` counts, r/CMV and comparison subreddits | 2026-09 API pull = 99.8% of Arctic Shift's count. Political and debate forums down 21-75% Sep 2025 to Sep 2026; non-political controls flat; r/AskReddit +60% |
 | 2026-11-04 | 00:05 | Inventory of torrent downloads | `07_inventory_raw.py CMV.torrent` | All planned subreddits complete and readable except r/AskReddit (skipped). Extras ticked on purpose: AskALiberal, CapitalismVSocialism, AskConservatives, TexasPolitics, philly, askaconservative (added to plan). ~30 other names are torrent fragments (no usable data), incl. r/Portland |
 | 2026-11-04 | 00:05-00:24 | Convert r/CMV to Parquet | `05_convert_to_parquet.py changemyview` | 346,757 posts (345,098 torrent + 1,659 API 2026-09); 18,758,726 comments (18,644,355 + 114,371); comments took 19 min. Output in `RedditArchive/derived/changemyview/` |
-| | | Thread-count check (archived vs Reddit's num_comments) | `08_check_thread_counts.py changemyview` | |
+| 2026-11-04 | 00:26 | Thread-count check (archived vs Reddit's num_comments) | `08_check_thread_counts.py changemyview` | Coverage 1.02-1.04 (2023-11 to 2025-12) and 1.02 for 2026-09 API: archive complete; 2026 decline confirmed by Reddit's own counts |
 | | | Push repo to private GitHub | `git push -u origin main` | |
 | | | API pull, r/CMV 2026-01 to 2026-10 | `02_download_arcticshift_api.py changemyview --start 2026-01 --end 2026-10` | |

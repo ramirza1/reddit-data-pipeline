@@ -73,9 +73,28 @@ same share (3,685 in 2025-09 vs 1,659 in 2026-09). To check: whether comparable 
 too, and r/CMV announcements for rule or moderation changes in late 2025 / early 2026. Matters for the
 persuasion study's post-2022 trends (H5), 2026 sample sizes, and who remains.
 
+## Thread counts against Reddit's own `num_comments` (`08_check_thread_counts.py`, 4 Nov 2026)
+
+Coverage = archived comments posted before Reddit's snapshot / Reddit's `num_comments`, summed by month.
+
+| Period | Snapshot taken | Coverage |
+|---|---|---|
+| 2022-01 to 2023-05 (Pushshift era) | weeks to months after posting (380-3,300 h) | 1.04-1.07 |
+| 2023-07 to 2023-10 | at posting only; no second fetch | not measurable (Reddit's count was ~0 when captured) |
+| 2023-11 to 2025-12 | ~36 h after posting | 1.02-1.04, very stable |
+| 2026-09 (API) | ~39 h | 1.02 |
+
+- **The archive is complete relative to Reddit's own count.** Coverage is slightly above 1 because the archive
+  keeps comments that Reddit no longer counts (e.g. removed ones).
+- **2026-09 matches the 2024-2025 baseline (1.02), so the 2026 decline is real.** Reddit's own `num_comments`
+  for September 2026 posts totals 99,334, against 224,612 for September 2025. Participation fell; the archive
+  didn't miss anything.
+- 2024-03 has only 5,636 usable comments: the same gap in Arctic Shift's second fetch noted above.
+
 ### Still to check
 - [ ] OP text available in eligible threads, by year
 - [x] October 2023 jump: matches Arctic Shift's own counts, so it is in the source, not our download
+- [x] Archived vs Reddit's num_comments: complete; the 2026 decline is real (see above)
 - [ ] Comments per thread over time
 - [ ] OP-awarded deltas confirmed by DeltaBot, by month
 - [ ] 2019-2022 against the CIND copy

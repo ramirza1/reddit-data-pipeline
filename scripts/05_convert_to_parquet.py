@@ -3,6 +3,7 @@
 
     python scripts/05_convert_to_parquet.py changemyview
     python scripts/05_convert_to_parquet.py changemyview --start 2019-01-01 --end 2026-11-30
+    python scripts/05_convert_to_parquet.py changemyview --years 2026   # rebuild only 2026 (fast)
 
 Which raw source is used for each month (no double counting):
   1. Arctic Shift monthly extract for that month, if present
@@ -20,6 +21,7 @@ import json
 import re
 import shutil
 from collections import defaultdict
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pyarrow as pa
@@ -139,20 +141,35 @@ def gather_sources(raw: Path, sub: str, kind: str) -> tuple[dict[str, Path], dic
     return extracts, api, full
 
 
-def convert(sub: str, kind: str, raw: Path, out_root: Path, lo: int | None, hi: int | None) -> None:
+WATCHFUL1_LAST_YEAR = 2025  # the per-subreddit torrent ends in 2025-12
+
+
+def convert(sub: str, kind: str, raw: Path, out_root: Path, lo: int | None, hi: int | None,
+            years: set[int] | None = None) -> None:
+    """Build the Parquet dataset. With `years`, only those year folders are rebuilt and
+    sources that can't contain those years are not read at all."""
     extracts, api, full = gather_sources(raw, sub, kind)
     api = {m: p for m, p in api.items() if m not in extracts}
     covered = set(extracts) | set(api)
+    if years:
+        extracts = {m: p for m, p in extracts.items() if int(m[:4]) in years}
+        api = {m: p for m, p in api.items() if int(m[:4]) in years}
+        if min(years) > WATCHFUL1_LAST_YEAR:
+            full = []
     plan = [(p, "watchful1", None) for p in full] + \
            [(p, "api", m) for m, p in sorted(api.items())] + \
            [(p, "monthly_extract", m) for m, p in sorted(extracts.items())]
     if not plan:
-        print(f"  no {kind} files for {sub}")
+        print(f"  no {kind} files for {sub}" + (f" in {sorted(years)}" if years else ""))
         return
 
     dest = out_root / norm_sub(sub) / kind
-    if dest.exists():
-        shutil.rmtree(dest)  # rebuild from scratch so reruns never duplicate rows
+    if years:
+        for y in years:  # rebuild only these years; every other year folder is left alone
+            if (dest / f"year={y}").exists():
+                shutil.rmtree(dest / f"year={y}")
+    elif dest.exists():
+        shutil.rmtree(dest)  # full rebuild from scratch so reruns never duplicate rows
     w = YearWriter(dest, schema_for(kind))
     skipped = defaultdict(int)
     for path, source, month in plan:
@@ -165,6 +182,8 @@ def convert(sub: str, kind: str, raw: Path, out_root: Path, lo: int | None, hi: 
             if (lo and ts < lo) or (hi and ts >= hi):
                 continue
             ym = utc_month(ts)
+            if years and int(ym[:4]) not in years:
+                continue
             if source == "watchful1" and ym in covered:
                 continue  # a newer source covers this month
             if month and ym != month:
@@ -173,11 +192,24 @@ def convert(sub: str, kind: str, raw: Path, out_root: Path, lo: int | None, hi: 
             w.add(int(ym[:4]), flatten(rec, kind, source))
         print(f"  {source:16} {path.name:45} {w.rows - n0:>12,} rows")
     w.close()
-    (dest / "_build_info.json").write_text(json.dumps({
-        "subreddit": sub, "kind": kind, "rows": w.rows, "skipped": skipped,
+
+    info_path = dest / "_build_info.json"
+    info = {}
+    if years and info_path.exists():
+        try:
+            info = json.loads(info_path.read_text())
+        except json.JSONDecodeError:
+            info = {}
+    runs = info.get("runs", [])
+    runs.append({
+        "built_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "years": sorted(years) if years else "all", "rows_written": w.rows, "skipped": skipped,
         "sources": [{"file": str(p), "source": s, "month": m} for p, s, m in plan],
-    }, indent=2))
-    print(f"  {kind}: {w.rows:,} rows -> {dest}")
+    })
+    info = {"subreddit": sub, "kind": kind, "runs": runs}
+    info_path.write_text(json.dumps(info, indent=2))
+    what = f"years {', '.join(map(str, sorted(years)))}" if years else "all years"
+    print(f"  {kind}: {w.rows:,} rows written ({what}) -> {dest}")
 
 
 def main() -> None:
@@ -186,6 +218,8 @@ def main() -> None:
     ap.add_argument("--start", help="keep rows on/after this date, YYYY-MM-DD")
     ap.add_argument("--end", help="keep rows on/before this date, YYYY-MM-DD")
     ap.add_argument("--kinds", nargs="+", default=["submissions", "comments"])
+    ap.add_argument("--years", nargs="+", type=int,
+                    help="only rebuild these years, e.g. --years 2026 (fast: skips the 2005-2025 torrent file)")
     ap.add_argument("--config")
     args = ap.parse_args()
     cfg = load_paths(args.config)
@@ -193,7 +227,8 @@ def main() -> None:
     hi = parse_date(args.end) + 86400 if args.end else None
     for kind in args.kinds:
         print(f"{args.subreddit} {kind}")
-        convert(args.subreddit, kind, cfg["raw_root"], cfg["derived_root"], lo, hi)
+        convert(args.subreddit, kind, cfg["raw_root"], cfg["derived_root"], lo, hi,
+                set(args.years) if args.years else None)
 
 
 if __name__ == "__main__":

@@ -83,6 +83,8 @@ Install a torrent client too: [qBittorrent](https://www.qbittorrent.org) is free
    ```powershell
    python scripts\05_convert_to_parquet.py changemyview
    ```
+   After the first full build, rebuild only the years whose raw files changed, e.g. after adding 2026 months:
+   `python scripts\05_convert_to_parquet.py changemyview --years 2026` (a minute or two instead of ~20).
 6. **Check collection against Reddit's own counts:**
    ```powershell
    python scripts\08_check_thread_counts.py changemyview
@@ -123,7 +125,7 @@ filtered by author).
 | `02_download_arcticshift_api.py` | Month-by-month API download, resumable, rate-limit aware |
 | `03_extract_monthly_dumps.py` | Cuts planned subreddits out of whole-Reddit monthly dumps |
 | `04_check_data.py` | Rows per month by source, gaps, deletions, thread coverage |
-| `05_convert_to_parquet.py` | One Parquet dataset per subreddit and kind, no double counting |
+| `05_convert_to_parquet.py` | One Parquet dataset per subreddit and kind, no double counting; `--years` rebuilds only those years |
 | `06_build_manifest.py` | Lists every raw file with size and SHA-256 |
 | `07_inventory_raw.py` | Checks torrent downloads: complete, readable, in the plan or extra |
 | `08_check_thread_counts.py` | Archived comments vs Reddit's own `num_comments`, by month (collection check) |

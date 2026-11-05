@@ -21,4 +21,8 @@ so anyone (including future you) can tell how each file came to be.
 | 2026-11-04 | 00:26 | Thread-count check (archived vs Reddit's num_comments) | `08_check_thread_counts.py changemyview` | Coverage 1.02-1.04 (2023-11 to 2025-12) and 1.02 for 2026-09 API: archive complete; 2026 decline confirmed by Reddit's own counts |
 | 2026-11-04 | 00:40 | Pushed repo to private GitHub | `git push -u origin main` | ramirza1/reddit-data-pipeline (private); reviewed: 20 files, no data, tests pass |
 | 2026-11-04 | 01:04 | Removed-comments check | `09_check_removed_comments.py changemyview` | From 2023-11, ~2/3 of Rule 2-removed comments have readable text (all `_meta`-flagged ones do); before 2023 under 7%. See `data_checks/changemyview.md` |
-| 2026-11-04 | 00:42- | API pull, r/CMV 2026-01 to 2026-10 | `02_download_arcticshift_api.py changemyview --start 2026-01 --end 2026-10` | |
+| 2026-11-04 | 00:42-~10:00 | API pull, r/CMV 2026-01 to 2026-10 | `02_download_arcticshift_api.py changemyview --start 2026-01 --end 2026-10` | Complete: 21,859 posts, 1,379,849 comments (2026-01 to 2026-10) |
+| 2026-11-04 | evening | Parquet rebuild, r/CMV | `05_convert_to_parquet.py changemyview` | 20.02M comments in total (2013-01 to 2026-10). PC ran hot and slow afterwards |
+| 2026-11-04 | 21:30 | Checks on the full r/CMV dataset | `08_check_thread_counts.py changemyview --start-year 2025`; `09_check_removed_comments.py changemyview` | 2026 coverage 1.03 a month (complete); 2026 removed comments readable as in 2024-25 |
+| | | API pull, r/CMV 2026-11 (after the month ends) | `02_download_arcticshift_api.py changemyview --start 2026-11 --end 2026-11` | |
+| | | Rebuild 2026 Parquet | `05_convert_to_parquet.py changemyview --years 2026` | |

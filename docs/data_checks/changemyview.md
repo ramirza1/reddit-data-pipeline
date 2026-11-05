@@ -52,6 +52,15 @@ the monthly table is in `RedditArchive/logs/checks/changemyview_monthly.csv`.
 | Month | Posts | Comments | Notes |
 |---|---|---|---|
 | 2026-09 | 1,659 | 114,371 | ~1 hour; frequent HTTP 422 retries (server busy) |
+| 2026-01 to 2026-10 (all) | 21,859 | 1,379,849 | Pulled overnight 4 Nov 2026 |
+
+**Coverage against Reddit's `num_comments`, 2026 (`08_check_thread_counts.py`, 4 Nov 2026):** 1.027-1.043 for
+January-September, the same as 2024-2025, so every API month is complete. October reads 1.005 with a longer mean
+snapshot (154 h): its snapshots run into November, whose comments aren't downloaded yet. Re-check after the
+November pull.
+
+**Removed comments, 2026 (`09`):** 53,450 comments flagged as moderator-removed, all with readable text;
+14,849 Rule 2 notices, 65.8% with the removed comment readable. In line with 2024-2025.
 
 September 2025 in the torrent had 3,685 posts and 250,584 comments, so 2026-09 is less than half.
 
@@ -140,4 +149,5 @@ comment. The replied-to comment is in the archive ~99% of the time in every year
 - [ ] 2026-09 API counts against the monthly dump extract
 - [x] Removed comments readable: yes from 2023-11 (about two-thirds of Rule 2 removals); not before 2023
 - [ ] Precision of the moderator-notice match (sample ~100 notices)
-- [ ] 2026-01 to 2026-10 (API pull), once downloaded
+- [x] 2026-01 to 2026-10 (API pull): complete (coverage 1.03 a month)
+- [ ] 2026-11 (API pull from ~2 Dec), then re-check October and November

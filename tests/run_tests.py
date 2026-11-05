@@ -189,6 +189,19 @@ def main():
     assert comments.schema.field("created_utc").type == "int64"
     print("05 convert to parquet: ok (no double counting, types fixed)")
 
+    # 05 --years: add another API month for 2026, rebuild only 2026; 2025 must be untouched
+    y2025 = sorted((derived / "changemyview" / "comments" / "year=2025").glob("*.parquet"))
+    stamp = [f.stat().st_mtime_ns for f in y2025]
+    with ZstLineWriter(api_dir / "changemyview_comments_2026-03.zst") as w:
+        for i in range(7):
+            w.write_record(make_comment(20000 + i, "changemyview", 1772323200 + i * 60, "p1"))  # March 2026
+    out = run("scripts/05_convert_to_parquet.py", "changemyview", "--config", cfg, "--years", "2026", "--kinds", "comments")
+    assert "watchful1" not in out, "torrent file should not be read for --years 2026"
+    comments = ds.dataset(derived / "changemyview" / "comments", format="parquet", partitioning="hive").to_table()
+    assert comments.num_rows == 500 + 1000 + 2500 + 7, comments.num_rows
+    assert [f.stat().st_mtime_ns for f in y2025] == stamp, "2025 files were rewritten"
+    print("05 --years: ok (only the named year rebuilt, torrent file skipped)")
+
     # 07 inventory: torrent lists files; disk has changemyview (sizes differ -> "incomplete")
     tor2 = tmp / "w.torrent"
     wfiles = [{"path": ["subreddits25", p.name], "length": p.stat().st_size} for p in wdir.glob("*.zst")]

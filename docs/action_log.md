@@ -25,10 +25,13 @@ so anyone (including future you) can tell how each file came to be.
 | 2026-11-04 | evening | Parquet rebuild, r/CMV | `05_convert_to_parquet.py changemyview` | 20.02M comments in total (2013-01 to 2026-10). PC ran hot and slow afterwards |
 | 2026-11-04 | 21:30 | Checks on the full r/CMV dataset | `08_check_thread_counts.py changemyview --start-year 2025`; `09_check_removed_comments.py changemyview` | 2026 coverage 1.03 a month (complete); 2026 removed comments readable as in 2024-25 |
 | 2026-11-08 | 19:45 | 8 TB external drive (Seagate Expansion Desktop) connected | - | Recognised after switching USB port. Next: copy RedditArchive across, point `raw_root` at it, start whole-Reddit downloads (2026 months first) |
-| 2026-11-08 | 19:48-19:49 | qBittorrent restarted, restored the old per-subreddit torrent; it was removed ("Torrent removed." in the qBittorrent log, files meant to be kept) | qBittorrent | **All downloaded per-subreddit files (89.75 GiB) were lost**; 79,794 empty placeholders appeared instead. Not in the Recycle Bin (qBittorrent deletes permanently). r/CMV Parquet in `derived` unaffected |
+| 2026-11-08 | 19:48-19:49 | qBittorrent restarted and restored the old per-subreddit torrent, which was then removed (files kept) | qBittorrent | On restore it moved every downloaded file into a hidden `.unwanted` folder and left 79,794 empty placeholders. Looked lost at first; nothing was deleted |
 | 2026-11-08 | 19:57-20:10 | Whole-Reddit 2026-01 to 2026-09 torrents added | qBittorrent, saving to `E:\RedditArchive\staging_monthly_dumps` | In progress |
-| 2026-11-08 | 20:40 | Copied useful folders to the drive; backed up r/CMV Parquet | `robocopy` (API data, logs, metadata, torrents) and `derived` to `E:\RedditArchive\derived_backup` | Junk copy of the empty placeholders deleted from E: |
-| 2026-11-08 | | Safeguards | qBittorrent: removing mode = move to trash; keep unselected in `.unwanted`; finished torrents are stopped, never removed; finished files locked with `attrib +R` | |
-| | | Re-download AI subreddits | per-subreddit torrent, list in `docs/redownload_list.md` | |
+| 2026-11-08 | 20:40 | Copied useful folders to the drive; backed up r/CMV Parquet | `robocopy` (API data, logs, metadata, torrents); `derived` to `E:\RedditArchive\derived_backup` | |
+| 2026-11-08 | 21:05 | Found the downloads in the hidden `.unwanted` folder | `Get-ChildItem ... -Force` | C: free space (102 GB) had shown the files still existed |
+| 2026-11-08 to 11-09 | 21:41-01:27 | Copied the per-subreddit files to the drive | `robocopy <...>\.unwanted E:\...\subreddits25 *.zst /MIN:1 /A-:H` | 106 files, 86.07 GB, 0 failed: all 53 planned subreddits except r/AskReddit. C: copy kept until the downloads finish |
+| 2026-11-08 | | Safeguards | qBittorrent: removing mode = move to trash; finished torrents are stopped, never removed; finished files locked with `attrib +R` | |
+| | | Inventory and lock the copied files | `07_inventory_raw.py CMV.torrent`; `attrib +R` | |
+| | | Download r/AskReddit | per-subreddit torrent, steps in `docs/redownload_list.md` | |
 | | | API pull, r/CMV 2026-11 (after the month ends) | `02_download_arcticshift_api.py changemyview --start 2026-11 --end 2026-11` | |
 | | | Rebuild 2026 Parquet | `05_convert_to_parquet.py changemyview --years 2026` | |

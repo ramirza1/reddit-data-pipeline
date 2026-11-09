@@ -108,8 +108,9 @@ The data comes in two layers:
 
    **qBittorrent safeguards (learned the hard way, 2026-11-08):** set *Tools > Options > Advanced > Torrent
    content removing mode* to *Move files to trash*; when a torrent finishes, **Stop** it, never remove it; lock
-   finished files with `attrib +R "E:\RedditArchive\*.zst" /S`. Removing a restored torrent deleted the first
-   per-subreddit download. Re-download list: `docs/redownload_list.md`.
+   finished files with `attrib +R "E:\RedditArchive\*.zst" /S`. A restored torrent once moved the whole first
+   per-subreddit download into a hidden `.unwanted` folder (found with `Get-ChildItem -Force`).
+   r/AskReddit steps: `docs/redownload_list.md`.
 
    Moving to the external drive: pause qBittorrent, copy `RedditArchive` across with
    `robocopy C:\Users\rmirza\Documents\RedditArchive E:\RedditArchive /E /R:2 /W:5 /XD derived`, change `raw_root`

@@ -3,6 +3,7 @@ from Arctic Shift on Academic Torrents).
 
 Typical cycle for one month (each month is ~70-80 GB in 2026):
   1. Download RC_2026-01.zst and RS_2026-01.zst into <raw_root>/staging_monthly_dumps/
+     (subfolders made by the torrent client are fine)
   2. python scripts/03_extract_monthly_dumps.py --month 2026-01
   3. Check the summary, then delete the two big files (or hand them to CIND first).
 
@@ -64,7 +65,7 @@ def extract_file(path: Path, targets: dict[str, str], out_dir: Path) -> dict[str
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--month", help="YYYY-MM; looks for RC_/RS_<month>.zst in staging_monthly_dumps")
+    ap.add_argument("--month", help="YYYY-MM; looks for RC_/RS_<month>.zst anywhere under staging_monthly_dumps")
     ap.add_argument("--files", nargs="+", type=Path, help="explicit dump files instead of --month")
     ap.add_argument("--subreddits", nargs="+", help="only these (default: all in subreddits.csv)")
     ap.add_argument("--max-priority", type=int, help="only subreddits with priority <= this")
@@ -78,9 +79,15 @@ def main() -> None:
         files = args.files
     elif args.month:
         stage = cfg["raw_root"] / "staging_monthly_dumps"
-        files = [p for p in (stage / f"RS_{args.month}.zst", stage / f"RC_{args.month}.zst") if p.exists()]
+        # Torrents save into their own subfolders (e.g. reddit/comments/), so search below stage.
+        files = []
+        for name in (f"RS_{args.month}.zst", f"RC_{args.month}.zst"):
+            found = sorted(stage.rglob(name))
+            if len(found) > 1:
+                raise SystemExit(f"{name} found more than once; keep one copy:\n  " + "\n  ".join(map(str, found)))
+            files += found
         if not files:
-            raise SystemExit(f"No RC_/RS_{args.month}.zst found in {stage}")
+            raise SystemExit(f"No RC_/RS_{args.month}.zst found in {stage} or its subfolders")
     else:
         raise SystemExit("Give --month or --files")
 

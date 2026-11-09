@@ -97,11 +97,18 @@ The data comes in two layers:
 
 1. **Whole-Reddit archive** (needed for user histories). Every monthly file, kept untouched on the 8 TB
    drive (Seagate Expansion Desktop, ordered Nov 2026), about 4.6 TB to the 2026 midterms. Download in this order:
-   - **2026-01 to 2026-11** monthly torrents (60-80 GB each; the most at risk of disappearing)
-   - **2025-01 to 2025-12** monthly torrents (~56 GB each)
-   - **2005-06 to 2024-12** in one torrent (3.12 TB; you can tick individual months)
+   - **2026-01 onwards**: one Arctic Shift torrent per month (60-80 GB each; the most at risk of disappearing)
+   - **2025-01 to 2025-12**, then **2022-01 to 2024-12**: tick just those months inside Arctic Shift's
+     2005-06 to 2025-12 bundle (3.8 TB in all; infohash `3d426c47c767d40f82c7ef0f47c3acacedd2bf44`)
 
+   Links for every month are in Arctic Shift's
+   [download list](https://github.com/ArthurHeitmann/arctic_shift/blob/master/download_links.md).
+   Save them all under `<raw_root>\staging_monthly_dumps\`; the torrent's own subfolders are fine.
    Check your internet plan's monthly data cap first. CIND already holds 2005-2022.
+
+   Moving to the external drive: pause qBittorrent, copy `RedditArchive` across with
+   `robocopy C:\Users\rmirza\Documents\RedditArchive E:\RedditArchive /E /R:2 /W:5`, change `raw_root`
+   in `config\paths.yaml` (leave `derived_root` on C:), then run `07_inventory_raw.py` to confirm.
 2. **Per-subreddit working set.** Full histories (2005-2025) from the Watchful1 torrent, which is quick to
    read, plus each 2026 month cut out of the archive with
    `python scripts\03_extract_monthly_dumps.py --files <RC/RS files>`. Once a month's extract exists,

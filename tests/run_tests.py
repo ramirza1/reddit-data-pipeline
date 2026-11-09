@@ -74,7 +74,8 @@ def main():
             w.write_record(make_post(i, sub, T_2026_01 + i * 60))
         # A post in r/aww that crossposts FROM changemyview must NOT be extracted
         w.write_record(make_post(999, "aww", T_2026_01 + 5, crosspost_from="changemyview"))
-    with ZstLineWriter(stage / "RC_2026-01.zst") as w:
+    # Comments sit in a torrent-style subfolder: 03 --month must still find them
+    with ZstLineWriter(stage / "reddit" / "comments" / "RC_2026-01.zst") as w:
         for i in range(3000):
             sub = ["ChangeMyView", "politics", "aww"][i % 3]  # mixed case on purpose
             w.write_record(make_comment(i, sub, T_2026_01 + i * 10, f"p{i % 300}"))

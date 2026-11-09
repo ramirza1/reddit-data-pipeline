@@ -224,7 +224,7 @@ def main():
                         "2,aitest,x,AI; BA,2021-11-01,2026-11-30,yes,1\n"
                         "2,nofiles,x,AI,2021-11-01,2026-11-30,yes,1\n")
     out = run("scripts/05_convert_to_parquet.py", "--plan", "--projects", "AI", "--subreddit-csv", plan_csv,
-              "--config", cfg, "--min-free-gb", "0")
+              "--config", cfg)
     assert "changemyview" not in out.split("Done:")[0], "project filter ignored"
     ap = ds.dataset(derived / "aitest" / "submissions", format="parquet", partitioning="hive").to_table()
     ids = set(ap.column("id").to_pylist())
@@ -234,7 +234,7 @@ def main():
     assert ac.num_rows == 29, ac.num_rows
     assert "no raw files" in out
     out = run("scripts/05_convert_to_parquet.py", "--plan", "--projects", "AI", "--subreddit-csv", plan_csv,
-              "--config", cfg, "--min-free-gb", "0")
+              "--config", cfg)
     assert "aitest: already built" in out
     logs = sorted((raw / "logs").glob("parquet_plan_*.csv"))
     assert logs and "aitest" in logs[-1].read_text()

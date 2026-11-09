@@ -259,12 +259,6 @@ def run_plan(args, cfg) -> None:
             print(f"[{i}/{len(rows)}] {sub}: already built, skipping")
             results.append(res)
             continue
-        free = shutil.disk_usage(out_root if out_root.exists() else out_root.parent).free / 1e9
-        if free < args.min_free_gb:
-            res["status"] = f"stopped: only {free:.0f} GB free on the derived drive"
-            print(f"\nStopping: only {free:.0f} GB free where Parquet is written ({out_root}).")
-            results.append(res)
-            break
         start = args.start or r.get("analysis_start") or None
         end = args.end or r.get("analysis_end") or None
         res.update(start=start or "", end=end or "")
@@ -302,7 +296,6 @@ def main() -> None:
     ap.add_argument("--projects", nargs="+", help="with --plan: only rows tagged with these projects, e.g. AI")
     ap.add_argument("--only", nargs="+", help="with --plan: only these subreddits")
     ap.add_argument("--rebuild", action="store_true", help="with --plan: redo subreddits already built")
-    ap.add_argument("--min-free-gb", type=float, default=15, help="with --plan: stop below this much free space")
     ap.add_argument("--start", help="keep rows on/after this date, YYYY-MM-DD (with --plan: overrides the CSV)")
     ap.add_argument("--end", help="keep rows on/before this date, YYYY-MM-DD (with --plan: overrides the CSV)")
     ap.add_argument("--kinds", nargs="+", default=["submissions", "comments"])

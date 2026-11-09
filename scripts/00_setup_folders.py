@@ -18,7 +18,7 @@ RAW_LAYOUT = {
     "watchful1_subreddits_2005-06_to_2025-12": "Per-subreddit full-history files from the Watchful1 torrent (as downloaded, never edited)",
     "arcticshift_monthly_extracts": "Per-subreddit files cut from Arctic Shift monthly dumps, one folder per month (2026-01 onward)",
     "arcticshift_api": "Per-subreddit files pulled through the Arctic Shift API (pilot / fallback)",
-    "staging_monthly_dumps": "Whole-Reddit monthly dumps (RC_/RS_YYYY-MM.zst) while they are being extracted. Delete after extraction unless backed up elsewhere",
+    "staging_monthly_dumps": "Whole-Reddit monthly dumps (RC_/RS_YYYY-MM.zst), saved here by the torrent client (subfolders are fine). Kept: needed for user histories",
     "subreddit_metadata": "Subreddit rules, wikis and descriptions",
     "derived": "Large files made from raw data (Parquet). Can always be rebuilt from raw",
     "logs": "Download and extraction logs",

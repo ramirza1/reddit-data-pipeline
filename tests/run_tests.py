@@ -203,6 +203,43 @@ def main():
     assert [f.stat().st_mtime_ns for f in y2025] == stamp, "2025 files were rewritten"
     print("05 --years: ok (only the named year rebuilt, torrent file skipped)")
 
+    # 05 --plan: per-row dates from the CSV, fast date filter that is safe for crossposts, skip-if-built
+    T_2021_10, T_2022_01 = 1633046400, 1640995200
+    with ZstLineWriter(wdir / "aitest_submissions.zst") as w:
+        for i in range(40):
+            w.write_record(make_post(7000 + i, "aitest", T_2021_10 + i * 86400))     # Oct-Nov 2021: 9 in range
+        xin = make_post(7100, "aitest", T_2022_01)                                    # in range, parent old
+        xin["crosspost_parent_list"] = [{"subreddit": "x", "id": "old", "created_utc": T_2021_10 - 999}]
+        xin = {"crosspost_parent_list": xin.pop("crosspost_parent_list"), **xin}     # parent's stamp comes first
+        w.write_record(xin)
+        xout = make_post(7101, "aitest", T_2021_10 - 5)                               # out of range, parent new
+        xout = {"crosspost_parent_list": [{"subreddit": "x", "id": "new", "created_utc": T_2022_01}], **xout}
+        w.write_record(xout)
+    with ZstLineWriter(wdir / "aitest_comments.zst") as w:
+        for i in range(60):
+            w.write_record(make_comment(7000 + i, "aitest", T_2021_10 + i * 86400, "p7000"))  # 29 in range
+    plan_csv = tmp / "plan.csv"
+    plan_csv.write_text("priority,subreddit,community_type,projects,analysis_start,analysis_end,in_torrent,torrent_gb_2005_2025\n"
+                        "1,changemyview,x,CMV-P,2013-01-01,2026-11-30,yes,1\n"
+                        "2,aitest,x,AI; BA,2021-11-01,2026-11-30,yes,1\n"
+                        "2,nofiles,x,AI,2021-11-01,2026-11-30,yes,1\n")
+    out = run("scripts/05_convert_to_parquet.py", "--plan", "--projects", "AI", "--subreddit-csv", plan_csv,
+              "--config", cfg, "--min-free-gb", "0")
+    assert "changemyview" not in out.split("Done:")[0], "project filter ignored"
+    ap = ds.dataset(derived / "aitest" / "submissions", format="parquet", partitioning="hive").to_table()
+    ids = set(ap.column("id").to_pylist())
+    assert "p7100" in ids and "p7101" not in ids, "crosspost date filter wrong"
+    assert ap.num_rows == 10, ap.num_rows                      # 9 from Nov 2021 + the in-range crosspost
+    ac = ds.dataset(derived / "aitest" / "comments", format="parquet", partitioning="hive").to_table()
+    assert ac.num_rows == 29, ac.num_rows
+    assert "no raw files" in out
+    out = run("scripts/05_convert_to_parquet.py", "--plan", "--projects", "AI", "--subreddit-csv", plan_csv,
+              "--config", cfg, "--min-free-gb", "0")
+    assert "aitest: already built" in out
+    logs = sorted((raw / "logs").glob("parquet_plan_*.csv"))
+    assert logs and "aitest" in logs[-1].read_text()
+    print("05 --plan: ok (CSV dates, crosspost-safe fast filter, skips built subreddits, log written)")
+
     # 07 inventory: torrent lists files; disk has changemyview (sizes differ -> "incomplete")
     tor2 = tmp / "w.torrent"
     wfiles = [{"path": ["subreddits25", p.name], "length": p.stat().st_size} for p in wdir.glob("*.zst")]

@@ -120,6 +120,11 @@ The data comes in two layers:
    `python scripts\03_extract_monthly_dumps.py --files <RC/RS files>`. Once a month's extract exists,
    it replaces the API files for that month automatically in step 5.
 
+Parquet for every planned subreddit, each over its own `analysis_start`-`analysis_end` from `subreddits.csv`
+(already-built ones are skipped, so it is safe to stop and rerun; it stops itself if C: gets low):
+`python scripts\05_convert_to_parquet.py --plan --projects AI`, then once the 2026 months are extracted,
+`python scripts\05_convert_to_parquet.py --plan --projects AI --years 2026`.
+
 Keep `derived_root` (Parquet) on the laptop's internal drive for fast queries; raw files can live on the
 external hard drive.
 

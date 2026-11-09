@@ -107,7 +107,7 @@ The data comes in two layers:
    Check your internet plan's monthly data cap first. CIND already holds 2005-2022.
 
    Moving to the external drive: pause qBittorrent, copy `RedditArchive` across with
-   `robocopy C:\Users\rmirza\Documents\RedditArchive E:\RedditArchive /E /R:2 /W:5`, change `raw_root`
+   `robocopy C:\Users\rmirza\Documents\RedditArchive E:\RedditArchive /E /R:2 /W:5 /XD derived`, change `raw_root`
    in `config\paths.yaml` (leave `derived_root` on C:), then run `07_inventory_raw.py` to confirm.
 2. **Per-subreddit working set.** Full histories (2005-2025) from the Watchful1 torrent, which is quick to
    read, plus each 2026 month cut out of the archive with

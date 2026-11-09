@@ -79,7 +79,7 @@ The AI project starts at 2021-11, so this torrent supplies 2021-11 to 2025-12; 2
 ## Optional: the other subreddits you had (7, 26.4 GB)
 
 r/changemyview's Parquet (2013-01 to 2026-10) survived on C: and is backed up to `E:\RedditArchive\derived_backup`,
-so its raw files are only needed to rebuild that Parquet from scratch. r/AskReddit (101 GB) stays skipped.
+so its raw files are only needed to rebuild that Parquet from scratch.
 
 | Done | Type in the filter box | Files to tick | GB | Group |
 |---|---|---|---|---|
@@ -90,6 +90,19 @@ so its raw files are only needed to rebuild that Parquet from scratch. r/AskRedd
 | [ ] | `news_` | `news_comments.zst`, `news_submissions.zst` | 12.84 | General news |
 | [ ] | `unpopularopinion_` | `unpopularopinion_comments.zst`, `unpopularopinion_submissions.zst` | 7.35 | Opinion forum (comparator) |
 | [ ] | `TrueUnpopularOpinion_` | `TrueUnpopularOpinion_comments.zst`, `TrueUnpopularOpinion_submissions.zst` | 1.24 | Opinion forum (comparator) |
+
+## Recommended: r/AskReddit (101.2 GB)
+
+The CMV-P comparator (2013 onwards), and the forum that grew ~60% in 2026 while debate forums shrank. It was skipped
+in November only for lack of space on C:. The 8 TB drive removes that, and this torrent is no longer maintained, so
+take it now. After 2021 it could also come from the monthly dumps, but 2013-2021 could not.
+
+| Done | Type in the filter box | Files to tick | GB | Group |
+|---|---|---|---|---|
+| [ ] | `AskReddit_` | `AskReddit_comments.zst`, `AskReddit_submissions.zst` | 101.22 | General (comparator) |
+
+Tip: right-click the two AskReddit files > **Priority > Low**, so the smaller subreddits finish first.
+Total with everything ticked: about **193 GB**.
 
 ## After it finishes
 

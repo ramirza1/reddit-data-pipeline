@@ -106,6 +106,12 @@ The data comes in two layers:
    Save them all under `<raw_root>\staging_monthly_dumps\`; the torrent's own subfolders are fine.
    Check your internet plan's monthly data cap first. CIND already holds 2005-2022.
 
+   **qBittorrent safeguards (learned the hard way, 2026-11-08):** set *Tools > Options > Advanced > Torrent
+   content removing mode* to *Move files to trash*; when a torrent finishes, **Stop** it, never remove it; lock
+   finished files with `attrib +R "E:\RedditArchive\*.zst" /S`. A restored torrent once moved the whole first
+   per-subreddit download into a hidden `.unwanted` folder (found with `Get-ChildItem -Force`).
+   r/AskReddit steps: `docs/redownload_list.md`.
+
    Moving to the external drive: pause qBittorrent, copy `RedditArchive` across with
    `robocopy C:\Users\rmirza\Documents\RedditArchive E:\RedditArchive /E /R:2 /W:5 /XD derived`, change `raw_root`
    in `config\paths.yaml` (leave `derived_root` on C:), then run `07_inventory_raw.py` to confirm.

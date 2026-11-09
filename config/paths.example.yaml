@@ -7,8 +7,8 @@
 raw_root: "C:/Users/rmirza/Documents/RedditArchive"   # later: the external drive, e.g. "E:/RedditArchive"
 
 # Large derived files (Parquet conversions of whole subreddits). Kept on the
-# drive because they can be tens of GB for big subreddits.
-derived_root: "C:/Users/rmirza/Documents/RedditArchive/derived"
+# external drive; copy filtered working sets to the laptop when processing.
+derived_root: "C:/Users/rmirza/Documents/RedditArchive/derived"   # with the drive: "E:/RedditArchive/derived"
 
 # Where your OneDrive project folders live (each project is its own Git repo).
 projects_root: "C:/Users/rmirza/Documents/OneDrive/Documents/Work, Research, Articles and Blog Posts/PhD"

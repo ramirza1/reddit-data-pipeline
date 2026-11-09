@@ -114,14 +114,19 @@ The data comes in two layers:
 
    Moving to the external drive: pause qBittorrent, copy `RedditArchive` across with
    `robocopy C:\Users\rmirza\Documents\RedditArchive E:\RedditArchive /E /R:2 /W:5 /XD derived`, change `raw_root`
-   in `config\paths.yaml` (leave `derived_root` on C:), then run `07_inventory_raw.py` to confirm.
+   in `config\paths.yaml`, then run `07_inventory_raw.py` to confirm.
 2. **Per-subreddit working set.** Full histories (2005-2025) from the Watchful1 torrent, which is quick to
    read, plus each 2026 month cut out of the archive with
    `python scripts\03_extract_monthly_dumps.py --files <RC/RS files>`. Once a month's extract exists,
    it replaces the API files for that month automatically in step 5.
 
-Keep `derived_root` (Parquet) on the laptop's internal drive for fast queries; raw files can live on the
-external hard drive.
+Parquet for every planned subreddit, each over its own `analysis_start`-`analysis_end` from `subreddits.csv`
+(already-built ones are skipped, so it is safe to stop and rerun):
+`python scripts\05_convert_to_parquet.py --plan --projects AI`, then once the 2026 months are extracted,
+`python scripts\05_convert_to_parquet.py --plan --projects AI --years 2026`.
+
+Keep everything, raw and Parquet, on the external drive (`derived_root: "E:/RedditArchive/derived"`).
+Copy only the filtered working sets to the laptop at the processing stage.
 
 October's dump should appear around 10-12 November, and November's (with the midterms)
 around 10-12 December. December's is at risk from Reddit's 12 January API deadline.

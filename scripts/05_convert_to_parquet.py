@@ -5,6 +5,12 @@
     python scripts/05_convert_to_parquet.py changemyview --start 2019-01-01 --end 2026-11-30
     python scripts/05_convert_to_parquet.py changemyview --years 2026   # rebuild only 2026 (fast)
 
+Every subreddit in config/subreddits.csv, each from its own analysis_start to analysis_end:
+
+    python scripts/05_convert_to_parquet.py --plan                  # skips ones already built
+    python scripts/05_convert_to_parquet.py --plan --projects AI    # only rows tagged AI
+    python scripts/05_convert_to_parquet.py --plan --years 2026     # add 2026 to every subreddit
+
 Which raw source is used for each month (no double counting):
   1. Arctic Shift monthly extract for that month, if present
   2. otherwise an Arctic Shift API file for that month, if present
@@ -17,9 +23,11 @@ or pandas.read_parquet().
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import re
 import shutil
+import time
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -27,7 +35,7 @@ from pathlib import Path
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from reddit_io import iter_records, load_paths, norm_sub, parse_date, to_int, utc_month
+from reddit_io import iter_lines, load_paths, load_subreddits, norm_sub, parse_date, to_int, utc_month
 
 COMMON = [
     ("id", pa.string()), ("subreddit", pa.string()), ("author", pa.string()),
@@ -142,6 +150,7 @@ def gather_sources(raw: Path, sub: str, kind: str) -> tuple[dict[str, Path], dic
 
 
 WATCHFUL1_LAST_YEAR = 2025  # the per-subreddit torrent ends in 2025-12
+TS_RE = re.compile(r'"created_utc":\s*"?(\d+)')
 
 
 def convert(sub: str, kind: str, raw: Path, out_root: Path, lo: int | None, hi: int | None,
@@ -161,7 +170,7 @@ def convert(sub: str, kind: str, raw: Path, out_root: Path, lo: int | None, hi: 
            [(p, "monthly_extract", m) for m, p in sorted(extracts.items())]
     if not plan:
         print(f"  no {kind} files for {sub}" + (f" in {sorted(years)}" if years else ""))
-        return
+        return None
 
     dest = out_root / norm_sub(sub) / kind
     if years:
@@ -174,7 +183,19 @@ def convert(sub: str, kind: str, raw: Path, out_root: Path, lo: int | None, hi: 
     skipped = defaultdict(int)
     for path, source, month in plan:
         n0 = w.rows
-        for rec in iter_records(path):
+        for line in iter_lines(path):
+            if lo or hi:
+                # Skip lines outside the date range without parsing the JSON (much faster for
+                # long histories). Only skip if EVERY created_utc in the line is out of range:
+                # crossposts carry their parent's created_utc too.
+                stamps = [int(x) for x in TS_RE.findall(line)]
+                if stamps and all((lo and t < lo) or (hi and t >= hi) for t in stamps):
+                    continue
+            try:
+                rec = json.loads(line)
+            except json.JSONDecodeError:
+                skipped["bad_json"] += 1
+                continue
             ts = to_int(rec.get("created_utc"))
             if ts is None:
                 skipped["no_timestamp"] += 1
@@ -210,19 +231,85 @@ def convert(sub: str, kind: str, raw: Path, out_root: Path, lo: int | None, hi: 
     info_path.write_text(json.dumps(info, indent=2))
     what = f"years {', '.join(map(str, sorted(years)))}" if years else "all years"
     print(f"  {kind}: {w.rows:,} rows written ({what}) -> {dest}")
+    return w.rows
+
+
+def run_plan(args, cfg) -> None:
+    rows = load_subreddits(args.subreddit_csv)
+    if args.projects:
+        want = {p.lower() for p in args.projects}
+        rows = [r for r in rows if want & {p.strip().lower() for p in r.get("projects", "").split(";")}]
+    if args.only:
+        only = {norm_sub(s) for s in args.only}
+        rows = [r for r in rows if norm_sub(r["subreddit"]) in only]
+    out_root = cfg["derived_root"]
+    log_dir = cfg["raw_root"] / "logs"
+    log_dir.mkdir(parents=True, exist_ok=True)
+    log_path = log_dir / f"parquet_plan_{datetime.now().strftime('%Y%m%d_%H%M')}.csv"
+    years = set(args.years) if args.years else None
+    print(f"{len(rows)} subreddits -> {out_root}\nLog: {log_path}\n")
+    results = []
+    for i, r in enumerate(rows, 1):
+        sub = r["subreddit"].strip()
+        dest = out_root / norm_sub(sub)
+        built = all((dest / k / "_build_info.json").exists() for k in args.kinds)
+        res = {"subreddit": sub, "start": "", "end": "", "status": "", "minutes": "", "rows": "", "gb_free_after": ""}
+        if built and not years and not args.rebuild:
+            res["status"] = "skipped (already built; --rebuild to redo)"
+            print(f"[{i}/{len(rows)}] {sub}: already built, skipping")
+            results.append(res)
+            continue
+        start = args.start or r.get("analysis_start") or None
+        end = args.end or r.get("analysis_end") or None
+        res.update(start=start or "", end=end or "")
+        lo = parse_date(start) if start else None
+        hi = parse_date(end) + 86400 if end else None
+        print(f"[{i}/{len(rows)}] {sub}  ({start or 'start'} to {end or 'end'})")
+        t0 = time.time()
+        try:
+            n = [convert(sub, kind, cfg["raw_root"], out_root, lo, hi, years) for kind in args.kinds]
+            res["status"] = "no raw files" if all(x is None for x in n) else "ok"
+            res["rows"] = sum(x or 0 for x in n)
+        except Exception as e:  # noqa: BLE001 - keep going with the next subreddit
+            res["status"] = f"error: {type(e).__name__}: {e}"
+            print(f"  ERROR: {e}")
+        res["minutes"] = round((time.time() - t0) / 60, 1)
+        res["gb_free_after"] = round(shutil.disk_usage(out_root).free / 1e9, 1) if out_root.exists() else ""
+        results.append(res)
+        with open(log_path, "w", newline="", encoding="utf-8") as fh:  # rewrite each time: safe to stop
+            w = csv.DictWriter(fh, fieldnames=list(results[0]))
+            w.writeheader()
+            w.writerows(results)
+    with open(log_path, "w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(results[0]) if results else ["subreddit"])
+        w.writeheader()
+        w.writerows(results)
+    print("\nDone:")
+    for res in results:
+        print(f"  {res['subreddit']:<24} {res['status']:<12} {res['rows'] or '':>14} {res['minutes'] or '':>6} min")
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("subreddit")
-    ap.add_argument("--start", help="keep rows on/after this date, YYYY-MM-DD")
-    ap.add_argument("--end", help="keep rows on/before this date, YYYY-MM-DD")
+    ap.add_argument("subreddit", nargs="?", help="one subreddit (or use --plan)")
+    ap.add_argument("--plan", action="store_true", help="every subreddit in config/subreddits.csv")
+    ap.add_argument("--projects", nargs="+", help="with --plan: only rows tagged with these projects, e.g. AI")
+    ap.add_argument("--only", nargs="+", help="with --plan: only these subreddits")
+    ap.add_argument("--rebuild", action="store_true", help="with --plan: redo subreddits already built")
+    ap.add_argument("--start", help="keep rows on/after this date, YYYY-MM-DD (with --plan: overrides the CSV)")
+    ap.add_argument("--end", help="keep rows on/before this date, YYYY-MM-DD (with --plan: overrides the CSV)")
     ap.add_argument("--kinds", nargs="+", default=["submissions", "comments"])
     ap.add_argument("--years", nargs="+", type=int,
                     help="only rebuild these years, e.g. --years 2026 (fast: skips the 2005-2025 torrent file)")
+    ap.add_argument("--subreddit-csv", type=Path, help=argparse.SUPPRESS)
     ap.add_argument("--config")
     args = ap.parse_args()
     cfg = load_paths(args.config)
+    if args.plan:
+        run_plan(args, cfg)
+        return
+    if not args.subreddit:
+        ap.error("give a subreddit, or --plan")
     lo = parse_date(args.start) if args.start else None
     hi = parse_date(args.end) + 86400 if args.end else None
     for kind in args.kinds:

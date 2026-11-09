@@ -36,3 +36,4 @@ so anyone (including future you) can tell how each file came to be.
 | | | Download r/AskReddit | per-subreddit torrent, steps in `docs/redownload_list.md` | |
 | | | API pull, r/CMV 2026-11 (after the month ends) | `02_download_arcticshift_api.py changemyview --start 2026-11 --end 2026-11` | |
 | | | Rebuild 2026 Parquet | `05_convert_to_parquet.py changemyview --years 2026` | |
+| | | Refresh the laptop copy of r/CMV Parquet | `robocopy E:\RedditArchive\derived\changemyview C:\...\derived\changemyview /MIR` | |

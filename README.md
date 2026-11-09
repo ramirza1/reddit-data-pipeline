@@ -126,7 +126,10 @@ Parquet for every planned subreddit, each over its own `analysis_start`-`analysi
 `python scripts\05_convert_to_parquet.py --plan --projects AI --years 2026`.
 
 Keep everything, raw and Parquet, on the external drive (`derived_root: "E:/RedditArchive/derived"`).
-Copy only the filtered working sets to the laptop at the processing stage.
+Copy only the filtered working sets to the laptop at the processing stage. Exception: r/CMV's Parquet also
+lives on the laptop for analysis (`C:\Users\rmirza\Documents\RedditArchive\derived\changemyview`). After any
+r/CMV rebuild on E:, refresh the laptop copy:
+`robocopy E:\RedditArchive\derived\changemyview C:\Users\rmirza\Documents\RedditArchive\derived\changemyview /MIR`
 
 October's dump should appear around 10-12 November, and November's (with the midterms)
 around 10-12 December. December's is at risk from Reddit's 12 January API deadline.

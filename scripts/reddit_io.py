@@ -138,6 +138,25 @@ def iter_lines(path: str | os.PathLike, progress: bool = True) -> Iterator[str]:
             prog.close()
 
 
+def iter_raw_lines(path: str | os.PathLike, progress: bool = True) -> Iterator[bytes]:
+    """Yield raw (undecoded) lines from a .zst ndjson file, without the newline.
+    Faster than iter_lines when most lines are thrown away (e.g. cutting one
+    subreddit out of a whole-Reddit dump)."""
+    path = Path(path)
+    with open(path, "rb") as fh:
+        prog = _Progress(path, fh) if progress and os.path.getsize(path) > 20e6 else None
+        dctx = zstandard.ZstdDecompressor(max_window_size=MAX_WINDOW)
+        with dctx.stream_reader(fh) as reader:
+            for line in io.BufferedReader(reader, buffer_size=1 << 20):
+                line = line.rstrip(b"\r\n")
+                if line:
+                    if prog:
+                        prog.tick()
+                    yield line
+        if prog:
+            prog.close()
+
+
 def iter_records(path: str | os.PathLike, on_error: str = "skip", progress: bool = True) -> Iterator[dict]:
     """Yield parsed JSON objects. Bad lines are skipped (counted by callers if needed)."""
     for line in iter_lines(path, progress=progress):
@@ -165,6 +184,11 @@ class ZstLineWriter:
 
     def write_line(self, line: str) -> None:
         self._w.write(line.encode("utf-8"))
+        self._w.write(b"\n")
+        self.count += 1
+
+    def write_raw(self, line: bytes) -> None:
+        self._w.write(line)
         self._w.write(b"\n")
         self.count += 1
 

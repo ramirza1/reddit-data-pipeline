@@ -141,13 +141,14 @@ filtered by author).
 | `00_setup_folders.py` | Creates the drive layout and a project folder skeleton |
 | `01_torrent_file_sizes.py` | Lists file sizes inside a `.torrent` for the planned subreddits |
 | `02_download_arcticshift_api.py` | Month-by-month API download, resumable, rate-limit aware |
-| `03_extract_monthly_dumps.py` | Cuts planned subreddits out of whole-Reddit monthly dumps |
+| `03_extract_monthly_dumps.py` | Cuts planned subreddits out of whole-Reddit monthly dumps; `--all-months` does every downloaded month, skipping ones already done |
 | `04_check_data.py` | Rows per month by source, gaps, deletions, thread coverage |
-| `05_convert_to_parquet.py` | One Parquet dataset per subreddit and kind, no double counting; `--years` rebuilds only those years |
+| `05_convert_to_parquet.py` | One Parquet dataset per subreddit and kind, no double counting; `--plan` does every planned subreddit over its own dates; `--years` rebuilds only those years |
 | `06_build_manifest.py` | Lists every raw file with size and SHA-256 |
 | `07_inventory_raw.py` | Checks torrent downloads: complete, readable, in the plan or extra |
 | `08_check_thread_counts.py` | Archived comments vs Reddit's own `num_comments`, by month (collection check) |
 | `09_check_removed_comments.py` | Whether removed comments' text is readable, by year (`_meta` flags and moderator notices) |
+| `10_status.py` | Read-only check of where everything is: torrent files, monthly dumps, extracts, Parquet, free space |
 | `reddit_io.py` | Shared reading/writing helpers |
 
 `docs/data_format.md` explains the fields, deleted/removed content, and the processing

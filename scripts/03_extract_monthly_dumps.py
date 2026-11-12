@@ -1,11 +1,15 @@
 """Cut the subreddits you want out of whole-Reddit monthly dumps (RC_/RS_YYYY-MM.zst
 from Arctic Shift on Academic Torrents).
 
-Typical cycle for one month (each month is ~70-80 GB in 2026):
+Typical use (each 2026 month is ~70-80 GB):
   1. Download RC_2026-01.zst and RS_2026-01.zst into <raw_root>/staging_monthly_dumps/
      (subfolders made by the torrent client are fine)
   2. python scripts/03_extract_monthly_dumps.py --month 2026-01
-  3. Check the summary, then delete the two big files (or hand them to CIND first).
+     python scripts/03_extract_monthly_dumps.py --months 2026-01 2026-02 2026-03
+     python scripts/03_extract_monthly_dumps.py --all-months     # every month found in staging
+     Months already extracted (they have a _summary.csv) are skipped unless --redo,
+     so a stopped run can simply be started again.
+  3. Check the summary. Keep the dumps (they are needed for user histories).
 
 Every subreddit in config/subreddits.csv is extracted unless you pass --subreddits
 or --max-priority. One pass over each file serves all subreddits at once.
@@ -22,23 +26,23 @@ import re
 import time
 from pathlib import Path
 
-from reddit_io import ZstLineWriter, iter_lines, kind_from_name, load_paths, load_subreddits, norm_sub
+from reddit_io import ZstLineWriter, iter_raw_lines, kind_from_name, load_paths, load_subreddits, norm_sub
 
 # Finds every "subreddit":"name" in a raw line. Submissions can contain crossposted
 # parents (with their own "subreddit" key), so a regex hit is confirmed with json.
-SUB_RE = re.compile(r'"subreddit"\s*:\s*"([^"]+)"')
+SUB_RE = re.compile(rb'"subreddit"\s*:\s*"([^"]+)"')
 
 
 def extract_file(path: Path, targets: dict[str, str], out_dir: Path) -> dict[str, int]:
     kind = kind_from_name(path)
     writers: dict[str, ZstLineWriter] = {}
     counts = {t: 0 for t in targets}
+    want = {t.encode() for t in targets}
     t0, n_lines, bad = time.time(), 0, 0
     try:
-        for line in iter_lines(path):
+        for line in iter_raw_lines(path):
             n_lines += 1
-            hits = {m.lower() for m in SUB_RE.findall(line)}
-            if not hits & targets.keys():
+            if not any(m.lower() in want for m in SUB_RE.findall(line)):
                 continue
             try:
                 rec = json.loads(line)
@@ -50,7 +54,7 @@ def extract_file(path: Path, targets: dict[str, str], out_dir: Path) -> dict[str
                 continue
             if sub not in writers:
                 writers[sub] = ZstLineWriter(out_dir / f"{targets[sub]}_{kind}.zst")
-            writers[sub].write_line(line)  # keep the original line exactly
+            writers[sub].write_raw(line)  # keep the original line exactly
             counts[sub] += 1
     except BaseException:
         for w in writers.values():
@@ -63,52 +67,27 @@ def extract_file(path: Path, targets: dict[str, str], out_dir: Path) -> dict[str
     return counts
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--month", help="YYYY-MM; looks for RC_/RS_<month>.zst anywhere under staging_monthly_dumps")
-    ap.add_argument("--files", nargs="+", type=Path, help="explicit dump files instead of --month")
-    ap.add_argument("--subreddits", nargs="+", help="only these (default: all in subreddits.csv)")
-    ap.add_argument("--max-priority", type=int, help="only subreddits with priority <= this")
-    ap.add_argument("--out-root", type=Path, help="default: <raw_root>/arcticshift_monthly_extracts")
-    ap.add_argument("--subreddit-csv", type=Path, help=argparse.SUPPRESS)
-    ap.add_argument("--config")
-    args = ap.parse_args()
+def find_month_files(stage: Path, month: str) -> list[Path]:
+    """RS_ and RC_<month>.zst anywhere under stage (torrents save into their own subfolders)."""
+    files = []
+    for name in (f"RS_{month}.zst", f"RC_{month}.zst"):
+        found = sorted(stage.rglob(name))
+        if len(found) > 1:
+            raise SystemExit(f"{name} found more than once; keep one copy:\n  " + "\n  ".join(map(str, found)))
+        files += found
+    return files
 
-    cfg = load_paths(args.config) if (args.out_root is None or args.files is None) else {}
-    if args.files:
-        files = args.files
-    elif args.month:
-        stage = cfg["raw_root"] / "staging_monthly_dumps"
-        # Torrents save into their own subfolders (e.g. reddit/comments/), so search below stage.
-        files = []
-        for name in (f"RS_{args.month}.zst", f"RC_{args.month}.zst"):
-            found = sorted(stage.rglob(name))
-            if len(found) > 1:
-                raise SystemExit(f"{name} found more than once; keep one copy:\n  " + "\n  ".join(map(str, found)))
-            files += found
-        if not files:
-            raise SystemExit(f"No RC_/RS_{args.month}.zst found in {stage} or its subfolders")
-    else:
-        raise SystemExit("Give --month or --files")
 
-    if args.subreddits:
-        targets = {norm_sub(s): s.strip() for s in args.subreddits}
-    else:
-        rows = load_subreddits(args.subreddit_csv, max_priority=args.max_priority)
-        targets = {norm_sub(r["subreddit"]): r["subreddit"].strip() for r in rows}
-
-    month = args.month or re.search(r"\d{4}-\d{2}", files[0].name).group(0)
-    out_dir = (args.out_root or cfg["raw_root"] / "arcticshift_monthly_extracts") / month
+def extract_month(files: list[Path], month: str, targets: dict[str, str], out_dir: Path) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     print(f"Extracting {len(targets)} subreddits from {len(files)} file(s) -> {out_dir}")
-
     summary = {t: {"subreddit": name} for t, name in targets.items()}
     for f in files:
         kind = kind_from_name(f)
         counts = extract_file(f, targets, out_dir)
         for t, n in counts.items():
             summary[t][kind] = n
-
+    # _summary.csv is written last: its presence marks the month as done
     with open(out_dir / "_summary.csv", "w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=["subreddit", "submissions", "comments"])
         w.writeheader()
@@ -118,6 +97,61 @@ def main() -> None:
     if empty:
         print("No rows found for (check spelling / subreddit went private):", ", ".join(empty))
     print(f"Summary written to {out_dir / '_summary.csv'}")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--month", help="YYYY-MM; looks for RC_/RS_<month>.zst anywhere under staging_monthly_dumps")
+    ap.add_argument("--months", nargs="+", help="several months, done one after another")
+    ap.add_argument("--all-months", action="store_true", help="every month found in staging_monthly_dumps")
+    ap.add_argument("--redo", action="store_true", help="extract again even if the month has a _summary.csv")
+    ap.add_argument("--files", nargs="+", type=Path, help="explicit dump files instead of --month")
+    ap.add_argument("--subreddits", nargs="+", help="only these (default: all in subreddits.csv)")
+    ap.add_argument("--max-priority", type=int, help="only subreddits with priority <= this")
+    ap.add_argument("--out-root", type=Path, help="default: <raw_root>/arcticshift_monthly_extracts")
+    ap.add_argument("--subreddit-csv", type=Path, help=argparse.SUPPRESS)
+    ap.add_argument("--config")
+    args = ap.parse_args()
+
+    cfg = load_paths(args.config) if (args.out_root is None or args.files is None) else {}
+    if args.subreddits:
+        targets = {norm_sub(s): s.strip() for s in args.subreddits}
+    else:
+        rows = load_subreddits(args.subreddit_csv, max_priority=args.max_priority)
+        targets = {norm_sub(r["subreddit"]): r["subreddit"].strip() for r in rows}
+    out_root = args.out_root or cfg["raw_root"] / "arcticshift_monthly_extracts"
+
+    if args.files:
+        month = re.search(r"\d{4}-\d{2}", args.files[0].name).group(0)
+        extract_month(args.files, month, targets, out_root / month)
+        return
+
+    stage = cfg["raw_root"] / "staging_monthly_dumps"
+    if args.all_months:
+        months = sorted({m.group(1) for p in stage.rglob("R[CS]_*.zst")
+                         if (m := re.match(r"R[CS]_(\d{4}-\d{2})\.zst$", p.name))})
+    elif args.months or args.month:
+        months = args.months or [args.month]
+    else:
+        raise SystemExit("Give --month, --months, --all-months or --files")
+    if not months:
+        raise SystemExit(f"No RC_/RS_ files found under {stage}")
+
+    t_all = time.time()
+    for k, month in enumerate(months, 1):
+        out_dir = out_root / month
+        print(f"\n=== {month} ({k}/{len(months)}) ===")
+        if (out_dir / "_summary.csv").exists() and not args.redo:
+            print("Already extracted (has _summary.csv); skipping. Use --redo to extract again.")
+            continue
+        files = find_month_files(stage, month)
+        if not files:
+            print(f"No RC_/RS_{month}.zst found in {stage} or its subfolders; skipping")
+            continue
+        if len(files) < 2:
+            print(f"Only {files[0].name} found for {month}; extracting it, but the other file is missing")
+        extract_month(files, month, targets, out_dir)
+    print(f"\nAll done in {(time.time() - t_all) / 3600:.1f} h")
 
 
 if __name__ == "__main__":

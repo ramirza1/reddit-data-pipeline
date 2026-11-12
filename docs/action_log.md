@@ -32,9 +32,11 @@ so anyone (including future you) can tell how each file came to be.
 | 2026-11-08 to 11-09 | 21:41-01:27 | Copied the per-subreddit files to the drive | `robocopy <...>\.unwanted E:\...\subreddits25 *.zst /MIN:1 /A-:H` | 106 files, 86.07 GB, 0 failed: all 53 planned subreddits except r/AskReddit. C: copy kept until the downloads finish |
 | 2026-11-08 | | Safeguards | qBittorrent: removing mode = move to trash; finished torrents are stopped, never removed; finished files locked with `attrib +R` | |
 | | | Inventory and lock the copied files | `07_inventory_raw.py CMV.torrent`; `attrib +R` | |
-| | | Status check before the full run | `10_status.py` | |
-| | | Extract planned subreddits from every downloaded 2026 month | `03_extract_monthly_dumps.py --all-months` | |
-| | | Parquet for the AI subreddits (2021-11 to latest month) | `05_convert_to_parquet.py --plan --projects AI` | |
+| 2026-11-12 | 00:12 | Status check before the full run | `10_status.py` | 53 of 54 subreddits on E: (no r/AskReddit); 2026-01 to 2026-09 dumps complete (sizes match Academic Torrents) |
+| 2026-11-12 | 00:12-00:30 | First attempt at the overnight run | `05 --plan --projects AI` and `03 --all-months` | Stopped: drive disconnected when the laptop was tilted. Half-built `derived\politics` and `arcticshift_monthly_extracts\2026-01` deleted |
+| 2026-11-12 | overnight | Extracted the 54 planned subreddits from every 2026 month | `03_extract_monthly_dumps.py --all-months` | 2026-01 to 2026-09 done |
+| 2026-11-12 | overnight | Parquet for the 46 AI subreddits, 2021-11 to 2025-12 | `05_convert_to_parquet.py --plan --projects AI` | All 46 ok. 180.7M rows; r/politics 48.8M (65 min), antiwork 23.1M, technology 14.6M |
+| 2026-11-12 | morning | Added 2026 (Jan-Sep) to the AI subreddits | `05_convert_to_parquet.py --plan --projects AI --years 2026` | All 46 ok. 28.1M rows; r/politics 7.2M |
 | | | Parquet for the rest of the plan | `05_convert_to_parquet.py --plan` | |
 | | | Download r/AskReddit | per-subreddit torrent, steps in `docs/redownload_list.md` | |
 | | | (Optional) API pull, r/CMV 2026-11 (after the month ends) | `02_download_arcticshift_api.py changemyview --start 2026-11 --end 2026-11` | |

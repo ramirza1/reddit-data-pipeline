@@ -296,7 +296,9 @@ def run_plan(args, cfg) -> None:
         w.writerows(results)
     print("\nDone:")
     for res in results:
-        print(f"  {res['subreddit']:<24} {res['status']:<12} {res['rows'] or '':>14} {res['minutes'] or '':>6} min")
+        rows = f"{res['rows']:,}" if res["rows"] != "" else ""
+        mins = f"{res['minutes']:.1f}" if res["minutes"] != "" else ""
+        print(f"  {res['subreddit']:<24} {res['status']:<12} {rows:>14} {mins:>6} min")
 
 
 def main() -> None:

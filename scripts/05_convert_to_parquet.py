@@ -262,6 +262,16 @@ def run_plan(args, cfg) -> None:
         start = args.start or r.get("analysis_start") or None
         end = args.end or r.get("analysis_end") or None
         res.update(start=start or "", end=end or "")
+        # Don't build half a subreddit: if its range starts before 2026 the torrent file must be here.
+        needs_torrent = (not years or min(years) <= WATCHFUL1_LAST_YEAR) and \
+            (not start or int(start[:4]) <= WATCHFUL1_LAST_YEAR)
+        missing = [k for k in args.kinds if not gather_sources(cfg["raw_root"], sub, k)[2]]
+        if needs_torrent and missing and not args.allow_partial:
+            res["status"] = "skipped: no torrent file (" + ", ".join(missing) + ")"
+            print(f"[{i}/{len(rows)}] {sub}: no per-subreddit torrent file for {', '.join(missing)}; skipping "
+                  "(download it first, or --allow-partial)")
+            results.append(res)
+            continue
         lo = parse_date(start) if start else None
         hi = parse_date(end) + 86400 if end else None
         print(f"[{i}/{len(rows)}] {sub}  ({start or 'start'} to {end or 'end'})")
@@ -296,6 +306,8 @@ def main() -> None:
     ap.add_argument("--projects", nargs="+", help="with --plan: only rows tagged with these projects, e.g. AI")
     ap.add_argument("--only", nargs="+", help="with --plan: only these subreddits")
     ap.add_argument("--rebuild", action="store_true", help="with --plan: redo subreddits already built")
+    ap.add_argument("--allow-partial", action="store_true",
+                    help="with --plan: build even if the 2005-2025 torrent file is missing")
     ap.add_argument("--start", help="keep rows on/after this date, YYYY-MM-DD (with --plan: overrides the CSV)")
     ap.add_argument("--end", help="keep rows on/before this date, YYYY-MM-DD (with --plan: overrides the CSV)")
     ap.add_argument("--kinds", nargs="+", default=["submissions", "comments"])

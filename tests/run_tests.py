@@ -90,7 +90,10 @@ def main():
     assert all(p["subreddit"] == "changemyview" for p in cmv_posts), "crosspost leaked in"
     assert len(cmv_comments) == 1000, len(cmv_comments)
     assert not (ex / "aww_comments.zst").exists()
-    print("03 extract monthly dumps: ok (case-insensitive match, crosspost trap avoided)")
+    out = run("scripts/03_extract_monthly_dumps.py", "--months", "2026-01", "2026-05", "--subreddits", "changemyview",
+              "--config", cfg)
+    assert "Already extracted" in out and "No RC_/RS_2026-05.zst" in out, out
+    print("03 extract monthly dumps: ok (case-insensitive match, crosspost trap avoided, skips done months)")
 
     # Fake Watchful1 full-history file (2025-06 .. 2026-01: the Jan-2026 rows must be ignored later)
     wdir = raw / "watchful1_subreddits_2005-06_to_2025-12" / "subreddits25"
@@ -232,13 +235,17 @@ def main():
     assert ap.num_rows == 10, ap.num_rows                      # 9 from Nov 2021 + the in-range crosspost
     ac = ds.dataset(derived / "aitest" / "comments", format="parquet", partitioning="hive").to_table()
     assert ac.num_rows == 29, ac.num_rows
-    assert "no raw files" in out
+    assert "nofiles: no per-subreddit torrent file" in out, out
     out = run("scripts/05_convert_to_parquet.py", "--plan", "--projects", "AI", "--subreddit-csv", plan_csv,
               "--config", cfg)
     assert "aitest: already built" in out
     logs = sorted((raw / "logs").glob("parquet_plan_*.csv"))
     assert logs and "aitest" in logs[-1].read_text()
     print("05 --plan: ok (CSV dates, crosspost-safe fast filter, skips built subreddits, log written)")
+
+    out = run("scripts/10_status.py", "--subreddit-csv", plan_csv, "--config", cfg)
+    assert "2 of 3 planned subreddits have both files" in out and "2026-01" in out and "Missing or empty: nofiles" in out, out
+    print("10 status: ok")
 
     # 07 inventory: torrent lists files; disk has changemyview (sizes differ -> "incomplete")
     tor2 = tmp / "w.torrent"

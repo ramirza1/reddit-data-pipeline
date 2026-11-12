@@ -32,7 +32,10 @@ so anyone (including future you) can tell how each file came to be.
 | 2026-11-08 to 11-09 | 21:41-01:27 | Copied the per-subreddit files to the drive | `robocopy <...>\.unwanted E:\...\subreddits25 *.zst /MIN:1 /A-:H` | 106 files, 86.07 GB, 0 failed: all 53 planned subreddits except r/AskReddit. C: copy kept until the downloads finish |
 | 2026-11-08 | | Safeguards | qBittorrent: removing mode = move to trash; finished torrents are stopped, never removed; finished files locked with `attrib +R` | |
 | | | Inventory and lock the copied files | `07_inventory_raw.py CMV.torrent`; `attrib +R` | |
-| | | Parquet for the AI subreddits (2021-11 to 2025-12) | `05_convert_to_parquet.py --plan --projects AI` | |
+| | | Status check before the full run | `10_status.py` | |
+| | | Extract planned subreddits from every downloaded 2026 month | `03_extract_monthly_dumps.py --all-months` | |
+| | | Parquet for the AI subreddits (2021-11 to latest month) | `05_convert_to_parquet.py --plan --projects AI` | |
+| | | Parquet for the rest of the plan | `05_convert_to_parquet.py --plan` | |
 | | | Download r/AskReddit | per-subreddit torrent, steps in `docs/redownload_list.md` | |
-| | | API pull, r/CMV 2026-11 (after the month ends) | `02_download_arcticshift_api.py changemyview --start 2026-11 --end 2026-11` | |
+| | | (Optional) API pull, r/CMV 2026-11 (after the month ends) | `02_download_arcticshift_api.py changemyview --start 2026-11 --end 2026-11` | |
 | | | Rebuild 2026 Parquet | `05_convert_to_parquet.py changemyview --years 2026` | |

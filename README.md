@@ -98,8 +98,13 @@ The data comes in two layers:
 1. **Whole-Reddit archive** (needed for user histories). Every monthly file, kept untouched on the 8 TB
    drive (Seagate Expansion Desktop, ordered Nov 2026), about 4.6 TB to the 2026 midterms. Download in this order:
    - **2026-01 onwards**: one Arctic Shift torrent per month (60-80 GB each; the most at risk of disappearing)
-   - **2025-01 to 2025-12**, then **2022-01 to 2024-12**: tick just those months inside Arctic Shift's
-     2005-06 to 2025-12 bundle (3.8 TB in all; infohash `3d426c47c767d40f82c7ef0f47c3acacedd2bf44`)
+   - **2025-01 to 2025-12**: one Arctic Shift torrent per month, like 2026 (about 51-58 GB each). Monthly
+     torrents hold just two files, so qBittorrent never creates placeholders for months you didn't want.
+   - **2022-01 to 2024-12**: the same monthly torrents, or tick months inside Arctic Shift's 2005-06 to
+     2025-12 bundle (3.8 TB in all; infohash `3d426c47c767d40f82c7ef0f47c3acacedd2bf44`)
+
+   2025 and earlier months are for user histories only: `03 --all-months` skips them, because the
+   per-subreddit torrent already covers those years for the planned subreddits.
 
    Links for every month are in Arctic Shift's
    [download list](https://github.com/ArthurHeitmann/arctic_shift/blob/master/download_links.md).

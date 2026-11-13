@@ -68,9 +68,10 @@ def main() -> None:
         for mo in sorted(months):
             d = months[mo]
             done = (ex_root / mo / "_summary.csv").exists()
+            note = "yes" if done else ("not needed (torrent covers it)" if mo <= "2025-12" else "no")
             rc = gb(d["RC"]) if "RC" in d else "missing"
             rs = gb(d["RS"]) if "RS" in d else "missing"
-            print(f"  {mo:<9} {rc:>14} {rs:>12}  {'yes' if done else 'no'}")
+            print(f"  {mo:<9} {rc:>14} {rs:>12}  {note}")
         all_m = sorted(months)
         y, mth = map(int, all_m[0].split("-"))
         gaps, cur = [], all_m[0]

@@ -6,7 +6,9 @@ Typical use (each 2026 month is ~70-80 GB):
      (subfolders made by the torrent client are fine)
   2. python scripts/03_extract_monthly_dumps.py --month 2026-01
      python scripts/03_extract_monthly_dumps.py --months 2026-01 2026-02 2026-03
-     python scripts/03_extract_monthly_dumps.py --all-months     # every month found in staging
+     python scripts/03_extract_monthly_dumps.py --all-months     # every month after 2025-12 found in staging
+     (2005-2025 months are skipped by --all-months: the per-subreddit torrent already covers
+     them. Their whole-Reddit dumps are kept for user histories. Use --months to force one.)
      Months already extracted (they have a _summary.csv) are skipped unless --redo,
      so a stopped run can simply be started again.
   3. Check the summary. Keep the dumps (they are needed for user histories).
@@ -30,6 +32,8 @@ from reddit_io import ZstLineWriter, iter_raw_lines, kind_from_name, load_paths,
 
 # Finds every "subreddit":"name" in a raw line. Submissions can contain crossposted
 # parents (with their own "subreddit" key), so a regex hit is confirmed with json.
+COVERED_UNTIL = "2025-12"  # the per-subreddit torrent ends here
+
 SUB_RE = re.compile(rb'"subreddit"\s*:\s*"([^"]+)"')
 
 
@@ -103,7 +107,8 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--month", help="YYYY-MM; looks for RC_/RS_<month>.zst anywhere under staging_monthly_dumps")
     ap.add_argument("--months", nargs="+", help="several months, done one after another")
-    ap.add_argument("--all-months", action="store_true", help="every month found in staging_monthly_dumps")
+    ap.add_argument("--all-months", action="store_true",
+                    help=f"every month after {COVERED_UNTIL} found in staging_monthly_dumps")
     ap.add_argument("--redo", action="store_true", help="extract again even if the month has a _summary.csv")
     ap.add_argument("--files", nargs="+", type=Path, help="explicit dump files instead of --month")
     ap.add_argument("--subreddits", nargs="+", help="only these (default: all in subreddits.csv)")
@@ -128,8 +133,12 @@ def main() -> None:
 
     stage = cfg["raw_root"] / "staging_monthly_dumps"
     if args.all_months:
-        months = sorted({m.group(1) for p in stage.rglob("R[CS]_*.zst")
-                         if (m := re.match(r"R[CS]_(\d{4}-\d{2})\.zst$", p.name))})
+        found = sorted({m.group(1) for p in stage.rglob("R[CS]_*.zst")
+                        if (m := re.match(r"R[CS]_(\d{4}-\d{2})\.zst$", p.name))})
+        months = [m for m in found if m > COVERED_UNTIL]
+        if len(months) < len(found):
+            print(f"Skipping {len(found) - len(months)} month(s) up to {COVERED_UNTIL}: "
+                  "the per-subreddit torrent covers them (use --months to extract one anyway)")
     elif args.months or args.month:
         months = args.months or [args.month]
     else:

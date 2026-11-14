@@ -93,6 +93,10 @@ def main():
     out = run("scripts/03_extract_monthly_dumps.py", "--months", "2026-01", "2026-05", "--subreddits", "changemyview",
               "--config", cfg)
     assert "Already extracted" in out and "No RC_/RS_2026-05.zst" in out, out
+    with ZstLineWriter(stage / "reddit" / "comments" / "RC_2025-03.zst") as w:   # a 2025 dump kept for histories
+        w.write_record(make_comment(1, "changemyview", 1741000000, "p1"))
+    out = run("scripts/03_extract_monthly_dumps.py", "--all-months", "--subreddits", "changemyview", "--config", cfg)
+    assert "Skipping 1 month(s) up to 2025-12" in out and not (raw / "arcticshift_monthly_extracts" / "2025-03").exists(), out
     print("03 extract monthly dumps: ok (case-insensitive match, crosspost trap avoided, skips done months)")
 
     # Fake Watchful1 full-history file (2025-06 .. 2026-01: the Jan-2026 rows must be ignored later)

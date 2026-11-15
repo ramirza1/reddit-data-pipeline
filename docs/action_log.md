@@ -37,7 +37,10 @@ so anyone (including future you) can tell how each file came to be.
 | 2026-11-12 | overnight | Extracted the 54 planned subreddits from every 2026 month | `03_extract_monthly_dumps.py --all-months` | 2026-01 to 2026-09 done |
 | 2026-11-12 | overnight | Parquet for the 46 AI subreddits, 2021-11 to 2025-12 | `05_convert_to_parquet.py --plan --projects AI` | All 46 ok. 180.7M rows; r/politics 48.8M (65 min), antiwork 23.1M, technology 14.6M |
 | 2026-11-12 | morning | Added 2026 (Jan-Sep) to the AI subreddits | `05_convert_to_parquet.py --plan --projects AI --years 2026` | All 46 ok. 28.1M rows; r/politics 7.2M |
-| | | Whole-Reddit 2025 monthly dumps (for user histories) | 12 Arctic Shift monthly torrents into `staging_monthly_dumps` | |
+| 2026-11-13 to 11-14 | | Whole-Reddit 2025 monthly dumps (for user histories) | 12 Arctic Shift monthly torrents into `staging_monthly_dumps` | All 12 complete; sizes match Academic Torrents. 2025-12 needed a recheck after a USB timeout (laptop power saving). Not extracted: the per-subreddit torrent covers 2025 |
+| 2026-11-14 | | October 2026 released and downloaded | Arctic Shift monthly torrent | RC 59.6 GB, RS 19.7 GB |
+| 2026-11-14 to 11-15 | ~22:10-01:30 | Added October 2026 to the AI subreddits; locked the monthly dumps | `03_extract_monthly_dumps.py --all-months`; `05_convert_to_parquet.py --plan --projects AI --years 2026`; `attrib +R ...\staging_monthly_dumps\*.zst /S` | AI Parquet now runs 2021-11 to 2026-10 |
+| | | November 2026 (midterms), expected ~10-16 Dec | download, then the same three commands | |
 | | | Parquet for the rest of the plan | `05_convert_to_parquet.py --plan` | |
 | | | Download r/AskReddit | per-subreddit torrent, steps in `docs/redownload_list.md` | |
 | | | (Optional) API pull, r/CMV 2026-11 (after the month ends) | `02_download_arcticshift_api.py changemyview --start 2026-11 --end 2026-11` | |

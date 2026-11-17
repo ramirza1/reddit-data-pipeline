@@ -94,6 +94,21 @@ holding the 106 files already downloaded: then qBittorrent never touches those.
 3. Lock them: `attrib +R "E:\RedditArchive\watchful1_subreddits_2005-06_to_2025-12\*.zst" /S`
 4. `python scripts\10_status.py` (the new subreddits show both torrent files).
 
+## Not in the torrent: download from the Arctic Shift API
+
+Seven candidates are too small to be in the per-subreddit torrent (checked 17 Nov): PromptDesign, MistralAI,
+HuggingFace (approved) and OpenSourceAI, Claude, AITools, NLP (on hold). For these, 2021-11 to 2025-12 comes
+from the API (small subreddits, so quick) and 2026 from the monthly dumps (`03 --all-months --add-new`):
+
+```powershell
+foreach ($s in "PromptDesign","MistralAI","HuggingFace","OpenSourceAI","Claude","AITools","NLP") {
+    python scripts\02_download_arcticshift_api.py $s --start 2021-11 --end 2025-12
+}
+```
+
+They have no torrent file, so build their Parquet with `--allow-partial`:
+`python scripts\05_convert_to_parquet.py --plan --only PromptDesign MistralAI HuggingFace --allow-partial`
+
 ## If the torrent has no seeders
 
 2025-2026 can be cut out of the whole-Reddit monthly dumps already on `E:`. Earlier years would come from

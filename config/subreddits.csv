@@ -53,3 +53,18 @@ priority,subreddit,community_type,projects,analysis_start,analysis_end,in_torren
 4,news,General news,BA,2020-01-01,2026-11-30,yes,12.84
 4,unpopularopinion,Opinion forum (comparator),CMV-P,2013-01-01,2026-11-30,yes,7.35
 4,TrueUnpopularOpinion,Opinion forum (comparator),CMV-P,2013-01-01,2026-11-30,yes,1.24
+3,LocalLLaMA,AI topical,AI,2021-11-01,2026-11-30,check,
+3,ArtificialInteligence,AI topical,AI,2021-11-01,2026-11-30,check,
+3,replika,AI companion,AI,2021-11-01,2026-11-30,check,
+3,Bard,AI topical,AI,2021-11-01,2026-11-30,check,
+3,ChatGPTCoding,AI topical,AI,2021-11-01,2026-11-30,check,
+3,deepseek,AI topical,AI,2021-11-01,2026-11-30,check,
+3,StableDiffusion,AI image,AI,2021-11-01,2026-11-30,check,
+3,PromptEngineering,AI topical,AI,2021-11-01,2026-11-30,check,
+3,GPT3,AI topical,AI,2021-11-01,2026-11-30,check,
+3,midjourney,AI image,AI,2021-11-01,2026-11-30,check,
+3,Anthropic,AI topical,AI,2021-11-01,2026-11-30,check,
+3,AGI,AI topical,AI,2021-11-01,2026-11-30,check,
+3,PromptDesign,AI topical,AI,2021-11-01,2026-11-30,check,
+3,MistralAI,AI topical,AI,2021-11-01,2026-11-30,check,
+3,HuggingFace,AI topical,AI,2021-11-01,2026-11-30,check,

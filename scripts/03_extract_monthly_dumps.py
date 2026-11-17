@@ -82,10 +82,22 @@ def find_month_files(stage: Path, month: str) -> list[Path]:
     return files
 
 
-def extract_month(files: list[Path], month: str, targets: dict[str, str], out_dir: Path) -> None:
+def read_summary(out_dir: Path) -> dict[str, dict]:
+    """Rows of an existing _summary.csv, keyed by lower-case subreddit."""
+    path = out_dir / "_summary.csv"
+    if not path.exists():
+        return {}
+    with open(path, encoding="utf-8", newline="") as fh:
+        return {norm_sub(r["subreddit"]): r for r in csv.DictReader(fh)}
+
+
+def extract_month(files: list[Path], month: str, targets: dict[str, str], out_dir: Path,
+                  keep_rows: dict[str, dict] | None = None) -> None:
+    """keep_rows: summary rows from an earlier run to carry over (used by --add-new)."""
     out_dir.mkdir(parents=True, exist_ok=True)
     print(f"Extracting {len(targets)} subreddits from {len(files)} file(s) -> {out_dir}")
-    summary = {t: {"subreddit": name} for t, name in targets.items()}
+    summary = dict(keep_rows or {})
+    summary.update({t: {"subreddit": name} for t, name in targets.items()})
     for f in files:
         kind = kind_from_name(f)
         counts = extract_file(f, targets, out_dir)
@@ -97,7 +109,8 @@ def extract_month(files: list[Path], month: str, targets: dict[str, str], out_di
         w.writeheader()
         for row in sorted(summary.values(), key=lambda r: r["subreddit"].lower()):
             w.writerow({k: row.get(k, "") for k in ("subreddit", "submissions", "comments")})
-    empty = [r["subreddit"] for r in summary.values() if not any(r.get(k) for k in ("submissions", "comments"))]
+    empty = [summary[t]["subreddit"] for t in targets
+             if not any(summary[t].get(k) for k in ("submissions", "comments"))]
     if empty:
         print("No rows found for (check spelling / subreddit went private):", ", ".join(empty))
     print(f"Summary written to {out_dir / '_summary.csv'}")
@@ -110,6 +123,9 @@ def main() -> None:
     ap.add_argument("--all-months", action="store_true",
                     help=f"every month after {COVERED_UNTIL} found in staging_monthly_dumps")
     ap.add_argument("--redo", action="store_true", help="extract again even if the month has a _summary.csv")
+    ap.add_argument("--add-new", action="store_true",
+                    help="for months already extracted, extract only the subreddits missing from their "
+                         "_summary.csv (e.g. after adding subreddits to the CSV); existing files are untouched")
     ap.add_argument("--files", nargs="+", type=Path, help="explicit dump files instead of --month")
     ap.add_argument("--subreddits", nargs="+", help="only these (default: all in subreddits.csv)")
     ap.add_argument("--max-priority", type=int, help="only subreddits with priority <= this")
@@ -150,16 +166,25 @@ def main() -> None:
     for k, month in enumerate(months, 1):
         out_dir = out_root / month
         print(f"\n=== {month} ({k}/{len(months)}) ===")
+        month_targets, keep_rows = targets, None
         if (out_dir / "_summary.csv").exists() and not args.redo:
-            print("Already extracted (has _summary.csv); skipping. Use --redo to extract again.")
-            continue
+            if not args.add_new:
+                print("Already extracted (has _summary.csv); skipping. Use --add-new for newly added "
+                      "subreddits, or --redo to extract everything again.")
+                continue
+            keep_rows = read_summary(out_dir)
+            month_targets = {t: n for t, n in targets.items() if t not in keep_rows}
+            if not month_targets:
+                print("All subreddits already extracted for this month; skipping.")
+                continue
+            print(f"Adding {len(month_targets)} new subreddit(s): {', '.join(sorted(month_targets.values(), key=str.lower))}")
         files = find_month_files(stage, month)
         if not files:
             print(f"No RC_/RS_{month}.zst found in {stage} or its subfolders; skipping")
             continue
         if len(files) < 2:
             print(f"Only {files[0].name} found for {month}; extracting it, but the other file is missing")
-        extract_month(files, month, targets, out_dir)
+        extract_month(files, month, month_targets, out_dir, keep_rows)
     print(f"\nAll done in {(time.time() - t_all) / 3600:.1f} h")
 
 

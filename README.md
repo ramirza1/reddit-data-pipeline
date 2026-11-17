@@ -146,7 +146,7 @@ filtered by author).
 | `00_setup_folders.py` | Creates the drive layout and a project folder skeleton |
 | `01_torrent_file_sizes.py` | Lists file sizes inside a `.torrent` for the planned subreddits |
 | `02_download_arcticshift_api.py` | Month-by-month API download, resumable, rate-limit aware |
-| `03_extract_monthly_dumps.py` | Cuts planned subreddits out of whole-Reddit monthly dumps; `--all-months` does every downloaded month, skipping ones already done |
+| `03_extract_monthly_dumps.py` | Cuts planned subreddits out of whole-Reddit monthly dumps; `--all-months` does every downloaded month, skipping ones already done; add `--add-new` after adding subreddits to the CSV to extract just those into months already done |
 | `04_check_data.py` | Rows per month by source, gaps, deletions, thread coverage |
 | `05_convert_to_parquet.py` | One Parquet dataset per subreddit and kind, no double counting; `--plan` does every planned subreddit over its own dates; `--years` rebuilds only those years |
 | `06_build_manifest.py` | Lists every raw file with size and SHA-256 |

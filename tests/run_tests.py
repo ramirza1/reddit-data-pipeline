@@ -6,6 +6,7 @@ Builds fake monthly dumps, a fake Watchful1 file, a fake .torrent and a fake
 Arctic Shift API server, then runs every script against them and checks the output.
 """
 from __future__ import annotations
+import csv
 
 import json
 import os
@@ -97,7 +98,22 @@ def main():
         w.write_record(make_comment(1, "changemyview", 1741000000, "p1"))
     out = run("scripts/03_extract_monthly_dumps.py", "--all-months", "--subreddits", "changemyview", "--config", cfg)
     assert "Skipping 1 month(s) up to 2025-12" in out and not (raw / "arcticshift_monthly_extracts" / "2025-03").exists(), out
-    print("03 extract monthly dumps: ok (case-insensitive match, crosspost trap avoided, skips done months)")
+    # --add-new: politics added after 2026-01 was extracted for changemyview only
+    out = run("scripts/03_extract_monthly_dumps.py", "--month", "2026-01", "--subreddits", "changemyview",
+              "--redo", "--config", cfg)
+    cmv_mtime = (ex / "changemyview_comments.zst").stat().st_mtime
+    out = run("scripts/03_extract_monthly_dumps.py", "--month", "2026-01", "--subreddits", "changemyview", "politics",
+              "--add-new", "--config", cfg)
+    assert "Adding 1 new subreddit(s): politics" in out, out
+    assert (ex / "changemyview_comments.zst").stat().st_mtime == cmv_mtime, "existing file was rewritten"
+    assert len(list(iter_records(ex / "politics_comments.zst"))) == 1000
+    with open(ex / "_summary.csv", encoding="utf-8") as fh:
+        rows = {r["subreddit"]: r for r in csv.DictReader(fh)}
+    assert set(rows) == {"changemyview", "politics"} and rows["changemyview"]["comments"] == "1000", rows
+    out = run("scripts/03_extract_monthly_dumps.py", "--month", "2026-01", "--subreddits", "changemyview", "politics",
+              "--add-new", "--config", cfg)
+    assert "All subreddits already extracted" in out, out
+    print("03 extract monthly dumps: ok (case-insensitive match, crosspost trap avoided, skips done months, --add-new)")
 
     # Fake Watchful1 full-history file (2025-06 .. 2026-01: the Jan-2026 rows must be ignored later)
     wdir = raw / "watchful1_subreddits_2005-06_to_2025-12" / "subreddits25"

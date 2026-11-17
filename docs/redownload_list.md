@@ -80,7 +80,7 @@ holding the 106 files already downloaded: then qBittorrent never touches those.
 2. **Torrent management mode: Manual**. **Save at:** `E:\RedditArchive\staging_subreddits_2026-11`.
 3. Untick the top folder (everything unticked; safe here because the folder is empty).
 4. For each subreddit above, type `<name>_` in the filter box and tick its `_comments.zst` and
-   `_submissions.zst`. The filter matches parts of names (e.g. `Bard_` also shows `ChatGPTBard_...`), so tick
+   `_submissions.zst`. The filter matches parts of names and can show other subreddits whose names end the same way, so tick
    only the exact names.
 5. Check the total before pressing OK (the 33 AI subreddits should be a few GB to a few tens of GB;
    about 101 GB more with r/AskReddit).

@@ -211,7 +211,8 @@ def convert(sub: str, kind: str, raw: Path, out_root: Path, lo: int | None, hi: 
                 skipped["outside_file_month"] += 1
                 continue
             w.add(int(ym[:4]), flatten(rec, kind, source))
-        print(f"  {source:16} {path.name:45} {w.rows - n0:>12,} rows")
+        label = f"{month} {path.name}" if month else path.name
+        print(f"  {source:16} {label:53} {w.rows - n0:>12,} rows", flush=True)
     w.close()
 
     info_path = dest / "_build_info.json"

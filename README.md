@@ -155,6 +155,7 @@ filtered by author).
 | `09_check_removed_comments.py` | Whether removed comments' text is readable, by year (`_meta` flags and moderator notices) |
 | `10_status.py` | Read-only check of where everything is: torrent files, monthly dumps, extracts, Parquet, free space |
 | `11_subreddit_metadata.py` | Subscribers, creation date and Arctic Shift's post and comment counts for every planned subreddit; flags names that don't exist. `--projects AI-new` for the new ones |
+| `12_check_new_subreddits.py` | Before Parquet: torrent files present and finished, and rows per 2026 month in the monthly extracts, for newly planned subreddits (`--projects AI-new` by default) |
 | `reddit_io.py` | Shared reading/writing helpers |
 
 `docs/data_format.md` explains the fields, deleted/removed content, and the processing

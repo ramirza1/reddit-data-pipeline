@@ -154,7 +154,7 @@ filtered by author).
 | `08_check_thread_counts.py` | Archived comments vs Reddit's own `num_comments`, by month (collection check) |
 | `09_check_removed_comments.py` | Whether removed comments' text is readable, by year (`_meta` flags and moderator notices) |
 | `10_status.py` | Read-only check of where everything is: torrent files, monthly dumps, extracts, Parquet, free space |
-| `11_subreddit_metadata.py` | Subscribers, creation date and Arctic Shift's post and comment counts for every planned subreddit; flags names that don't exist. `--projects AI-new AI-review` for the new ones |
+| `11_subreddit_metadata.py` | Subscribers, creation date and Arctic Shift's post and comment counts for every planned subreddit; flags names that don't exist. `--projects AI-new` for the new ones |
 | `reddit_io.py` | Shared reading/writing helpers |
 
 `docs/data_format.md` explains the fields, deleted/removed content, and the processing

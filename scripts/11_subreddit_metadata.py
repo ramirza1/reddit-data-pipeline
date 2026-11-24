@@ -3,7 +3,7 @@ of posts and comments Arctic Shift holds, from Arctic Shift's subreddit endpoint
 
     python scripts/11_subreddit_metadata.py --subreddits antiai Teachers isthisAI     # small test first
     python scripts/11_subreddit_metadata.py                                            # every row (~3 min)
-    python scripts/11_subreddit_metadata.py --projects AI-new AI-review               # only the new ones
+    python scripts/11_subreddit_metadata.py --projects AI-new                         # only the new ones
 
 Writes config/subreddit_metadata.csv (public subreddit facts only: no posts, no users), one row per
 subreddit, with:

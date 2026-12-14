@@ -31,6 +31,7 @@ BASE = "https://arctic-shift.photon-reddit.com"
 ENDPOINT = {"submissions": "/api/posts/search", "comments": "/api/comments/search"}
 PAUSE = 1.0  # seconds between requests; the docs say "a couple per second" is fine
 REPORT_EVERY = 60  # seconds between progress lines
+TAIL_SECONDS = 3600  # at most this much of a month's end may be skipped if queries keep timing out
 
 log = logging.getLogger("arcticshift")
 
@@ -123,6 +124,7 @@ def download_month(client: Client, sub: str, kind: str, ym: str, out_dir: Path) 
     after = lo - 1  # we de-duplicate, so it doesn't matter whether 'after' is inclusive
     seen_at_edge: set[str] = set()
     n = 0
+    tail_skipped_from = None
     t0 = last_report = time.time()
     with ZstLineWriter(out) as w:
         while True:
@@ -136,7 +138,19 @@ def download_month(client: Client, sub: str, kind: str, ym: str, out_dir: Path) 
                 log.info("  %s %s %s: up to %s UTC, %5.1f%% of month, %s rows, %d min elapsed, ~%d min left",
                          sub, kind, ym, reached, frac * 100, f"{n:,}", elapsed // 60, left // 60)
             params = {"subreddit": sub, "after": after, "before": hi, "sort": "asc", "limit": "auto"}
-            data = client.get(ENDPOINT[kind], params).get("data") or []
+            if hi - after <= TAIL_SECONDS:
+                # Arctic Shift tends to time out on a near-empty window at the very end
+                # of a month. Try a few times, then accept the month as complete and
+                # record the unchecked stretch in the .done marker.
+                try:
+                    data = client.get(ENDPOINT[kind], params, max_tries=3).get("data") or []
+                except RuntimeError:
+                    tail_skipped_from = after
+                    log.warning("%s %s %s: last %d min of the month kept timing out; skipped",
+                                sub, kind, ym, (hi - after) // 60)
+                    break
+            else:
+                data = client.get(ENDPOINT[kind], params).get("data") or []
             new = [d for d in data if d["id"] not in seen_at_edge and lo <= int(d["created_utc"]) < hi]
             for d in new:
                 w.write_record(d)
@@ -157,7 +171,10 @@ def download_month(client: Client, sub: str, kind: str, ym: str, out_dir: Path) 
             seen_at_edge = {d["id"] for d in data if int(d["created_utc"]) >= last_ts - 1}
             after = last_ts - 1
             time.sleep(PAUSE)
-    done_marker.write_text(json.dumps({"rows": n, "finished_utc": datetime.now(timezone.utc).isoformat()}))
+    info = {"rows": n, "finished_utc": datetime.now(timezone.utc).isoformat()}
+    if tail_skipped_from is not None:
+        info["tail_skipped_from_utc"] = datetime.fromtimestamp(tail_skipped_from, tz=timezone.utc).isoformat()
+    done_marker.write_text(json.dumps(info))
     log.info("%s %s %s: %s rows", sub, kind, ym, f"{n:,}")
     return n
 
@@ -194,10 +211,20 @@ def main() -> None:
     PAUSE = args.pause
     client = Client(args.base_url, contact)
     total = 0
+    failed: list[str] = []
     for ym in months(args.start, args.end):
         for kind in args.kinds:
-            total += max(download_month(client, args.subreddit, kind, ym, out_dir), 0)
+            try:
+                total += max(download_month(client, args.subreddit, kind, ym, out_dir), 0)
+            except RuntimeError as e:
+                # One stuck month shouldn't end the run; it has no .done marker,
+                # so the next run retries it.
+                log.error("%s %s %s failed (%s); moving on", args.subreddit, kind, ym, e)
+                failed.append(f"{kind} {ym}")
     log.info("Finished. %s new rows in %s", f"{total:,}", out_dir)
+    if failed:
+        log.error("%d month(s) failed and will be retried on the next run: %s", len(failed), ", ".join(failed))
+        sys.exit(1)
 
 
 if __name__ == "__main__":

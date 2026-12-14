@@ -63,6 +63,8 @@ class Client:
 
     def get(self, path: str, params: dict, max_tries: int = 8) -> dict:
         wait = 5.0
+        if getattr(self, "small_pages", False) and params.get("limit") == "auto":
+            params = {**params, "limit": 100}
         for attempt in range(1, max_tries + 1):
             try:
                 r = self.s.get(self.base + path, params=params, timeout=120)
@@ -76,7 +78,21 @@ class Client:
                 log.warning("rate limited; waiting %.0fs", reset + 1)
                 time.sleep(reset + 1)
                 continue
-            if r.status_code >= 500 or r.status_code == 422:
+            if r.status_code == 422:
+                # Arctic Shift can reject a query that is too slow (e.g. a month of
+                # comments with limit=auto) with 422 rather than a 200 + error body.
+                # Retrying the same query never helps, so log why and ask for less.
+                msg = r.text[:300].strip()
+                if params.get("limit") == "auto":
+                    log.warning("HTTP 422 (%s); using limit=100 for the rest of this run", msg)
+                    self.small_pages = True
+                    params = {**params, "limit": 100}
+                    continue
+                log.warning("HTTP 422 (%s), retrying in %.0fs", msg, wait)
+                time.sleep(wait)
+                wait = min(wait * 2, 300)
+                continue
+            if r.status_code >= 500:
                 log.warning("HTTP %s, retrying in %.0fs", r.status_code, wait)
                 time.sleep(wait)
                 wait = min(wait * 2, 300)
